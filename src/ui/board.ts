@@ -102,6 +102,10 @@ export interface BoardView {
   curveFor(from: number, to: number): (t: number) => { x: number; y: number };
   reflow(game: Game): void;
   markLink(link: LinkPair | null): void;
+  fxRing(x: number, y: number, colour: string): void;
+  fxSpark(x: number, y: number, colour: string): void;
+  rumble(playerIndex: number): void;
+  dizzy(playerIndex: number): void;
 }
 
 function svg<K extends keyof SVGElementTagNameMap>(tag: K): SVGElementTagNameMap[K] {
@@ -402,6 +406,47 @@ export function createBoard(traps: Board): BoardView {
     });
   }
 
+  // ============================================
+  // Trap Feedback
+  // ============================================
+
+  function fxRing(x: number, y: number, colour: string): void {
+    const ring = el('div', 'fx-ring');
+    ring.style.left = `${x}px`;
+    ring.style.top = `${y}px`;
+    ring.style.borderColor = colour;
+    overlay.append(ring);
+    window.setTimeout(() => ring.remove(), 650);
+  }
+
+  function fxSpark(x: number, y: number, colour: string): void {
+    const spark = el('i', 'fx-spark');
+    spark.style.left = `${x}px`;
+    spark.style.top = `${y}px`;
+    spark.style.background = colour;
+    spark.style.boxShadow = `0 0 6px ${colour}`;
+    overlay.append(spark);
+    window.setTimeout(() => spark.remove(), 480);
+  }
+
+  function rumble(playerIndex: number): void {
+    const piece = pieces[playerIndex];
+    if (!piece) return;
+    piece.classList.remove('token-rumble');
+    void piece.offsetWidth;
+    piece.classList.add('token-rumble');
+    window.setTimeout(() => piece.classList.remove('token-rumble'), 260);
+  }
+
+  function dizzy(playerIndex: number): void {
+    const piece = pieces[playerIndex];
+    if (!piece) return;
+    piece.classList.remove('token-dizzy');
+    void piece.offsetWidth;
+    piece.classList.add('token-dizzy');
+    window.setTimeout(() => piece.classList.remove('token-dizzy'), 440);
+  }
+
   function seatChip(badge: HTMLElement, square: number): void {
     const { x, y, size } = cellBox(square);
     badge.style.transform =
@@ -509,5 +554,9 @@ export function createBoard(traps: Board): BoardView {
     curveFor,
     reflow,
     markLink,
+    fxRing,
+    fxSpark,
+    rumble,
+    dizzy,
   };
 }

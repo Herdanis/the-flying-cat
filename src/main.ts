@@ -4,7 +4,6 @@
 
 import './styles.css';
 import { dinoLadder, remeasure } from './ui/dinoLadder';
-import { TUMBLE_MS } from './ui/dice';
 import { onViewportChange, prefersReducedMotion } from './ui/layout';
 
 // ============================================
@@ -12,7 +11,6 @@ import { onViewportChange, prefersReducedMotion } from './ui/layout';
 // ============================================
 
 function boot(): void {
-  document.documentElement.style.setProperty('--tumble', `${TUMBLE_MS}ms`);
   dinoLadder();
 
   onViewportChange(remeasure);

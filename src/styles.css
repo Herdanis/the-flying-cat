@@ -1446,7 +1446,8 @@ button {
   .pick-tile,
   .pick-art,
   .rollcard,
-  .order-row {
+  .order-row,
+  .dice-art {
     animation: none !important;
     transition: none !important;
   }
@@ -1503,6 +1504,29 @@ button {
   display: block;
 }
 
+.game-sky-art > g {
+  animation: spaceFloat 5.6s ease-in-out infinite;
+}
+
+.game-sky-art > g:nth-of-type(2n) {
+  animation-duration: 7.2s;
+  animation-delay: 1.1s;
+}
+
+.game-sky-art > circle {
+  animation: starTwinkle 3.4s ease-in-out infinite;
+}
+
+.game-sky-art > circle:nth-of-type(2n) {
+  animation-duration: 4.8s;
+  animation-delay: 0.9s;
+}
+
+.game-sky-art > path {
+  animation: starTwinkle 3.2s ease-in-out infinite;
+  animation-delay: 0.4s;
+}
+
 .game-topbar {
   flex: none;
 }
@@ -1522,7 +1546,7 @@ button {
   order: 1;
   min-width: 0;
   padding: 6px 12px 2px;
-  animation: introFloatIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: introRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
 }
 
 .turn-head {
@@ -1627,7 +1651,6 @@ button {
   justify-content: center;
   padding: 2px 8px 4px;
   overflow: hidden;
-  animation: introFloatIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
 }
 
 .board-frame {
@@ -1640,6 +1663,7 @@ button {
   border-radius: 16px;
   background: var(--ds-surface);
   box-shadow: 0 4px 0 var(--ds-scrim);
+  animation: introRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
 }
 
 .board {
@@ -1707,6 +1731,7 @@ button {
 .cell.is-star {
   border: 2px solid var(--ds-primary);
   box-shadow: 0 0 12px rgba(255, 215, 94, 0.5);
+  animation: starShimmer 3.2s ease-in-out infinite;
 }
 
 .cell.is-earth {
@@ -1806,6 +1831,10 @@ button {
   animation: trailPulse 1.4s ease-in-out infinite;
 }
 
+.link-rocket .trail-glow {
+  animation: rocketPulse 2.8s ease-in-out infinite;
+}
+
 .link[data-live='true'] .trail-glow {
   opacity: 0.85;
 }
@@ -1858,6 +1887,37 @@ button {
 
 .token.hopping .token-art {
   animation: tokenHop 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.token.token-rumble .token-art {
+  animation: rocketRumble 240ms ease-in-out;
+}
+
+.token.token-dizzy .token-art {
+  animation: dizzyPop 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.fx-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 999px;
+  border: 3px solid;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: portalRingExpand 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.fx-spark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: sparkFade 460ms ease-out forwards;
 }
 
 @keyframes tokenHop {
@@ -1913,7 +1973,7 @@ button {
 .launch-bay {
   order: 3;
   flex: none;
-  animation: introFloatIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+  animation: introRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2002,7 +2062,7 @@ button {
 .roll-panel {
   order: 4;
   flex: none;
-  animation: introFloatIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+  animation: introRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -2052,81 +2112,78 @@ button {
    ============================================ */
 
 .dice {
-  --die: clamp(76px, 14.4vmin, 96px);
   width: clamp(96px, 18vmin, 120px);
   aspect-ratio: 1;
   display: grid;
   place-items: center;
-  perspective: 640px;
   background: none;
-  transition: transform 90ms ease;
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.dice:hover {
+  transform: translateY(-2px);
 }
 
 .dice:active {
-  transform: translateY(4px);
+  transform: translateY(2px);
 }
 
 .dice:disabled {
-  opacity: 0.55;
+  opacity: 1;
   cursor: default;
 }
 
-.dice-cube {
-  position: relative;
-  width: var(--die);
-  height: var(--die);
-  transform-style: preserve-3d;
-  transition: transform var(--tumble, 1000ms) cubic-bezier(0.16, 1, 0.3, 1);
+.dice-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: center;
+  animation: diceFloat 2.8s ease-in-out infinite;
 }
 
-.dice-face {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(3, 1fr);
-  gap: 8%;
-  padding: 12%;
-  border-radius: 20%;
-  background: linear-gradient(160deg, #fff6e5, #d0c5b0);
-  box-shadow:
-    inset 0 0 0 1px #b9a98c,
-    inset 0 -6px 12px rgba(120, 100, 70, 0.25);
-  backface-visibility: hidden;
+.dice-art.dice-rolling {
+  animation: diceTumble 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
 }
 
-.dice-face[data-face='1'] {
-  transform: translateZ(calc(var(--die) / 2));
+.dice-art.dice-landed {
+  animation: diceLand 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
 }
 
-.dice-face[data-face='6'] {
-  transform: rotateY(180deg) translateZ(calc(var(--die) / 2));
+@keyframes diceFloat {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(-4deg);
+  }
 }
 
-.dice-face[data-face='3'] {
-  transform: rotateY(90deg) translateZ(calc(var(--die) / 2));
+@keyframes diceTumble {
+  0% {
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-10px) scale(1.1, 0.92) rotate(130deg);
+  }
+  65% {
+    transform: translateY(-14px) scale(0.94, 1.08) rotate(260deg);
+  }
+  100% {
+    transform: translateY(0) scale(1) rotate(360deg);
+  }
 }
 
-.dice-face[data-face='4'] {
-  transform: rotateY(-90deg) translateZ(calc(var(--die) / 2));
-}
-
-.dice-face[data-face='2'] {
-  transform: rotateX(90deg) translateZ(calc(var(--die) / 2));
-}
-
-.dice-face[data-face='5'] {
-  transform: rotateX(-90deg) translateZ(calc(var(--die) / 2));
-}
-
-.pip {
-  border-radius: 50%;
-  background: #141c3d;
-  opacity: 0;
-}
-
-.pip.on {
-  opacity: 1;
+@keyframes diceLand {
+  0% {
+    transform: scale(1.22);
+  }
+  55% {
+    transform: scale(0.93);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 /* ============================================
@@ -2380,7 +2437,6 @@ button {
   }
 
   .roll-dice .dice {
-    --die: 52px;
     width: 64px;
     height: 64px;
   }
@@ -2486,7 +2542,6 @@ button {
   }
 
   .roll-dice .dice {
-    --die: 64px;
     width: 80px;
     height: 80px;
   }
@@ -2508,6 +2563,120 @@ button {
 /* ============================================
    Game Motion
    ============================================ */
+
+@keyframes introRise {
+  from {
+    opacity: 0.92;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes spaceFloat {
+  0%,
+  100% {
+    opacity: 0.95;
+  }
+  50% {
+    opacity: 0.78;
+  }
+}
+
+@keyframes starTwinkle {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes starShimmer {
+  0%,
+  100% {
+    box-shadow:
+      0 0 14px rgba(255, 215, 94, 0.55),
+      inset 0 1px 0 rgba(255, 246, 229, 0.5);
+  }
+  50% {
+    box-shadow:
+      0 0 22px rgba(255, 215, 94, 0.85),
+      inset 0 1px 0 rgba(255, 246, 229, 0.75);
+  }
+}
+
+@keyframes rocketPulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 4px rgba(126, 231, 164, 0.55));
+  }
+  50% {
+    filter: drop-shadow(0 0 8px rgba(126, 231, 164, 0.9));
+  }
+}
+
+@keyframes rocketRumble {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  25% {
+    transform: translate(-6%, -2%) rotate(-6deg) scale(1.06);
+  }
+  50% {
+    transform: translate(5%, -3%) rotate(6deg) scale(1.08);
+  }
+  75% {
+    transform: translate(-4%, 1%) rotate(-4deg) scale(1.06);
+  }
+}
+
+@keyframes dizzyPop {
+  0% {
+    transform: scale(0.2) rotate(-180deg);
+    opacity: 0.4;
+  }
+  60% {
+    transform: scale(1.24) rotate(12deg);
+    opacity: 1;
+  }
+  80% {
+    transform: scale(0.94) rotate(-6deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes portalRingExpand {
+  0% {
+    width: 10px;
+    height: 10px;
+    opacity: 0.95;
+    border-width: 3px;
+  }
+  100% {
+    width: 54px;
+    height: 54px;
+    opacity: 0;
+    border-width: 1px;
+  }
+}
+
+@keyframes sparkFade {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(0.15) translateY(6px);
+    opacity: 0;
+  }
+}
 
 @keyframes tokenBob {
   0%,
@@ -2661,7 +2830,7 @@ button {
    ============================================ */
 
 .reduced .dice,
-.reduced .dice-cube {
+.reduced .dice-art {
   transition: none !important;
   animation: none !important;
 }

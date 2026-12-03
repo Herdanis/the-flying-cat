@@ -325,7 +325,8 @@ function startGame(picks: number[], order: number[], onChange: () => void): void
       board.markLink(plan.trap);
       if (result.kind === 'boosted') play('rocket');
       if (result.kind === 'dragged') play('hole');
-      await animateMove(board, mover, plan, reduced);
+      const trapKind = result.kind === 'dragged' ? 'hole' : 'rocket';
+      await animateMove(board, mover, plan, reduced, trapKind);
       if (!live || live.game !== game) return;
     } finally {
       dice.el.disabled = false;
