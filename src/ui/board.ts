@@ -95,17 +95,18 @@ export interface LinkPair {
 export interface BoardView {
   el: HTMLElement;
   render(game: Game): void;
-  place(playerIndex: number, square: number, instant?: boolean): void;
-  reseat(game: Game): void;
-  placeAt(playerIndex: number, x: number, y: number, scale?: number): void;
+  place(playerIndex: number, square: number, instant?: boolean, hop?: boolean): void;
+  reseat(game: Game, mover: number, from: number): void;
+  placeAt(playerIndex: number, x: number, y: number, scale?: number, rotate?: number, opacity?: number): void;
   lift(playerIndex: number, on?: boolean): void;
   curveFor(from: number, to: number): (t: number) => { x: number; y: number };
   reflow(game: Game): void;
   markLink(link: LinkPair | null): void;
   fxRing(x: number, y: number, colour: string): void;
-  fxSpark(x: number, y: number, colour: string): void;
+  fxSpark(x: number, y: number, colour: string, size?: number): void;
   rumble(playerIndex: number): void;
   dizzy(playerIndex: number): void;
+  glow(playerIndex: number, kind: 'rocket' | 'hole' | null): void;
 }
 
 function svg<K extends keyof SVGElementTagNameMap>(tag: K): SVGElementTagNameMap[K] {
@@ -340,7 +341,7 @@ export function createBoard(traps: Board): BoardView {
     return { x: (column - 2) * step, y: (row - 1) * step, size: cellPx };
   }
 
-  function place(playerIndex: number, square: number, instant = false): void {
+  function place(playerIndex: number, square: number, instant = false, hop = false): void {
     const piece = pieces[playerIndex];
     if (!piece) return;
 
@@ -364,27 +365,70 @@ export function createBoard(traps: Board): BoardView {
     );
 
     piece.style.setProperty('--tk', `${size}px`);
+    piece.style.opacity = '';
     if (instant) piece.classList.add('no-anim');
     piece.style.transform = `translate(${at.x}px, ${at.y}px) translate(-50%, -50%)`;
     if (instant) {
       void piece.offsetWidth;
       piece.classList.remove('no-anim');
-    } else {
+    } else if (hop) {
       piece.classList.remove('hopping');
       void piece.offsetWidth;
       piece.classList.add('hopping');
     }
   }
 
-  function reseat(game: Game): void {
-    game.players.forEach((player, i) => place(i, player.position));
+  /**
+   * Re-seat only the players left on the mover's old square; everyone else stays
+   * put. The mover keeps its old seat until animateMove lifts it off.
+   */
+  function reseat(game: Game, mover: number, from: number): void {
+    if (from <= 0) return;
+    const group = game.players.flatMap((player, i) =>
+      i !== mover && player.position === from ? [i] : [],
+    );
+    if (group.length === 0) return;
+
+    const plan = squarePlan(group, game.turn, cellBox(from).size);
+    let slot = 0;
+    for (const i of group) {
+      const piece = pieces[i];
+      if (!piece) continue;
+      const onTurn = i === game.turn;
+      const dot = !onTurn && group.length > 1;
+      const seatSlot = dot ? slot++ : 0;
+      piece.classList.remove('waiting');
+      piece.classList.toggle('current', onTurn);
+      piece.classList.toggle('dot', dot);
+      piece.classList.toggle('gone', dot && seatSlot >= plan.dots);
+      if (dot) piece.dataset.slot = String(seatSlot);
+      else delete piece.dataset.slot;
+      place(i, from, true);
+    }
+
+    const badge = badges.get(from);
+    if (plan.chip === 0) {
+      badge?.remove();
+      badges.delete(from);
+    } else if (badge) {
+      badge.textContent = `+${plan.chip}`;
+      seatChip(badge, from);
+    }
   }
 
-  function placeAt(playerIndex: number, x: number, y: number, scale = 1): void {
+  function placeAt(
+    playerIndex: number,
+    x: number,
+    y: number,
+    scale = 1,
+    rotate = 0,
+    opacity = 1,
+  ): void {
     const piece = pieces[playerIndex];
     if (!piece) return;
-    piece.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
-    piece.style.setProperty('--fly', String(scale));
+    piece.style.transform =
+      `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${scale}) rotate(${rotate}deg)`;
+    piece.style.opacity = String(opacity);
   }
 
   function lift(playerIndex: number, on = true): void {
@@ -419,10 +463,12 @@ export function createBoard(traps: Board): BoardView {
     window.setTimeout(() => ring.remove(), 650);
   }
 
-  function fxSpark(x: number, y: number, colour: string): void {
+  function fxSpark(x: number, y: number, colour: string, size = 6): void {
     const spark = el('i', 'fx-spark');
     spark.style.left = `${x}px`;
     spark.style.top = `${y}px`;
+    spark.style.width = `${size}px`;
+    spark.style.height = `${size}px`;
     spark.style.background = colour;
     spark.style.boxShadow = `0 0 6px ${colour}`;
     overlay.append(spark);
@@ -436,6 +482,13 @@ export function createBoard(traps: Board): BoardView {
     void piece.offsetWidth;
     piece.classList.add('token-rumble');
     window.setTimeout(() => piece.classList.remove('token-rumble'), 260);
+  }
+
+  function glow(playerIndex: number, kind: 'rocket' | 'hole' | null): void {
+    const piece = pieces[playerIndex];
+    if (!piece) return;
+    piece.classList.toggle('token-rocket-glow', kind === 'rocket');
+    piece.classList.toggle('token-hole-glow', kind === 'hole');
   }
 
   function dizzy(playerIndex: number): void {
@@ -558,5 +611,6 @@ export function createBoard(traps: Board): BoardView {
     fxSpark,
     rumble,
     dizzy,
+    glow,
   };
 }

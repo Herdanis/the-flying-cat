@@ -7,10 +7,12 @@ import type { MoveResult } from '../game/rules';
 import type { BoardView, LinkPair } from './board';
 
 export const HOP_MS = 300;
-const FLY_MS = 1500;
-// How far a flying dino swells at the top of its arc.
-const LIFT = 0.14;
-const SPARK_MS = 55;
+const ROCKET_RUMBLE_MS = 240;
+const ROCKET_FLY_MS = 740;
+const ROCKET_SPARK_MS = 45;
+const HOLE_PULL_MS = 320;
+const HOLE_FLY_MS = 540;
+const HOLE_SPARK_MS = 50;
 export type TrapFx = 'rocket' | 'hole';
 
 export interface MovePlan {
@@ -55,7 +57,7 @@ export async function animateMove(
   }
 
   for (const square of plan.walk) {
-    board.place(player, square);
+    board.place(player, square, false, true);
     if (square === plan.walk[last]) break;
     await wait(HOP_MS);
   }
@@ -65,25 +67,89 @@ export async function animateMove(
   const curve = board.curveFor(plan.trap.from, plan.trap.to);
   const source = curve(0);
   const target = curve(1);
-  board.fxRing(source.x, source.y, trapKind === 'rocket' ? '#FFD75E' : '#C9A6FF');
+
   if (trapKind === 'rocket') {
+    board.fxRing(source.x, source.y, '#FFD75E');
     board.rumble(player);
-    await wait(240);
+    await wait(ROCKET_RUMBLE_MS);
+
+    board.glow(player, 'rocket');
+    await flyCurve(board, player, curve, ROCKET_FLY_MS, {
+      ease: (raw) => 1 - Math.pow(1 - raw, 3),
+      scale: (raw) => 1 + Math.sin(raw * Math.PI) * 0.34,
+      rotate: (raw) => Math.sin(raw * Math.PI) * -14,
+      opacity: () => 1,
+      sparkMs: ROCKET_SPARK_MS,
+      sparkSize: 7,
+      sparkColour: (raw) => (raw % 0.2 < 0.1 ? '#FFD75E' : '#7EE7A4'),
+    });
+    board.glow(player, null);
+
+    board.fxRing(target.x, target.y, '#7EE7A4');
+    board.place(player, dest, false, true);
+    return;
   }
 
-  await fly(board, player, curve, FLY_MS, trapKind);
-  board.fxRing(target.x, target.y, trapKind === 'rocket' ? '#7EE7A4' : '#FFD75E');
-  if (trapKind === 'hole') board.dizzy(player);
-  // Settle into the seat, so the last few pixels glide instead of snapping.
+  board.fxRing(source.x, source.y, '#C9A6FF');
+  board.glow(player, 'hole');
+  await pullIn(board, player, source, HOLE_PULL_MS);
+  await flyCurve(board, player, curve, HOLE_FLY_MS, {
+    ease: (raw) => (raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2),
+    scale: () => 0.28,
+    rotate: (raw) => 480 + raw * 360,
+    opacity: () => 0.45,
+    sparkMs: HOLE_SPARK_MS,
+    sparkSize: 6,
+    sparkColour: () => '#C9A6FF',
+  });
+  board.glow(player, null);
+
+  board.fxRing(target.x, target.y, '#FFD75E');
   board.place(player, dest);
+  board.dizzy(player);
 }
 
-async function fly(
+interface Flight {
+  ease(raw: number): number;
+  scale(raw: number): number;
+  rotate(raw: number): number;
+  opacity(raw: number): number;
+  sparkMs: number;
+  sparkSize: number;
+  sparkColour(raw: number): string;
+}
+
+/** Draw the token into the hole at the source, shrinking and turning. */
+async function pullIn(
+  board: BoardView,
+  player: number,
+  at: { x: number; y: number },
+  ms: number,
+): Promise<void> {
+  board.lift(player);
+  try {
+    await new Promise<void>((resolve) => {
+      const start = performance.now();
+      const step = (now: number): void => {
+        const raw = Math.min((now - start) / ms, 1);
+        board.placeAt(player, at.x, at.y, 1 - raw * 0.82, raw * 480, 1 - raw * 0.55);
+        if (raw < 1) requestAnimationFrame(step);
+        else resolve();
+      };
+      requestAnimationFrame(step);
+    });
+  } finally {
+    board.lift(player, false);
+  }
+}
+
+/** One curve flight: the drawn path, a per-frame scale/rotation and sparks. */
+async function flyCurve(
   board: BoardView,
   player: number,
   curve: (t: number) => { x: number; y: number },
   ms: number,
-  kind: TrapFx,
+  flight: Flight,
 ): Promise<void> {
   board.lift(player);
   let lastSpark = 0;
@@ -91,17 +157,26 @@ async function fly(
     await new Promise<void>((resolve) => {
       const start = performance.now();
       const step = (now: number): void => {
-        const t = Math.min((now - start) / ms, 1);
-        const { x, y } = curve(t);
-        board.placeAt(player, x, y, 1 + Math.sin(t * Math.PI) * LIFT);
-        if (t < 0.95 && now - lastSpark > SPARK_MS) {
+        const raw = Math.min((now - start) / ms, 1);
+        const { x, y } = curve(flight.ease(raw));
+        board.placeAt(
+          player,
+          x,
+          y,
+          flight.scale(raw),
+          flight.rotate(raw),
+          flight.opacity(raw),
+        );
+        if (now - lastSpark > flight.sparkMs) {
           lastSpark = now;
-          const colour = kind === 'rocket'
-            ? lastSpark % 2 < 1 ? '#FFD75E' : '#7EE7A4'
-            : '#C9A6FF';
-          board.fxSpark(x + (Math.random() - 0.5) * 6, y + (Math.random() - 0.5) * 6, colour);
+          board.fxSpark(
+            x + (Math.random() - 0.5) * 6,
+            y + (Math.random() - 0.5) * 6,
+            flight.sparkColour(raw),
+            flight.sparkSize,
+          );
         }
-        if (t < 1) requestAnimationFrame(step);
+        if (raw < 1) requestAnimationFrame(step);
         else resolve();
       };
       requestAnimationFrame(step);

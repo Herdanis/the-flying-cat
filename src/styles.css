@@ -1900,6 +1900,14 @@ button {
   animation: tokenBob 2.4s ease-in-out infinite;
 }
 
+.token.token-rocket-glow {
+  filter: drop-shadow(0 0 14px rgba(126, 231, 164, 0.95));
+}
+
+.token.token-hole-glow {
+  filter: drop-shadow(0 0 16px rgba(201, 166, 255, 0.95));
+}
+
 .token.hopping .token-art {
   animation: tokenHop 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }

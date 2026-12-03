@@ -311,7 +311,7 @@ function startGame(picks: number[], order: number[], onChange: () => void): void
       const plan = planFor(from, face, result);
 
       // The others re-centre while this one flies out of its seat.
-      board.reseat(game);
+      board.reseat(game, mover, from);
       board.markLink(plan.trap);
       if (result.kind === 'boosted') play('rocket');
       if (result.kind === 'dragged') play('hole');
