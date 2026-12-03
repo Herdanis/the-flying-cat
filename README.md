@@ -14,16 +14,19 @@ npm run dev
 
 Open the address it prints. The first screen is a shelf of games; tap **Dino
 Ladder** to open it, and the browser back button brings you back to the shelf.
-The game starts with one button per player count, 2 to 6, each showing its
-number and that many dinos. Tap one, then the players pick their dinos in seat
-order: a taken dino dims and reads "taken", so no two players share one. Then
-the roll-off decides who begins — everyone rolls once, anyone who ties rolls
-again, and the highest roll goes first. Tap **Start** and play.
+The game starts with one card per player count, 2 to 6; the selected card turns
+mint, and **Pick dinos** continues. Players then pick in seat order: the current
+choice gets a mint outline and the button reads **Lock in {Dino}**; a taken dino
+dims and carries a TAKEN badge, and the progress reads "Player N of M". Then the
+roll-off decides who begins — everyone rolls once, anyone who ties rolls again,
+and the highest roll goes first. Tap **Start** and play.
 
 The dice always shows a face, starting at 1, and tumbles while it rolls. Every
-dino waits in the launch bay under the board and flies out on its first roll.
-When someone wins, the banner leads with their dino and name, and puts the cursor
-on "another game", which keeps everyone's dino and rolls off for the next order.
+dino waits in the launch bay until its first roll moves it onto the board, and
+the turn strip lists every player with their dino and square. When someone wins,
+a dialog leads with their dino and name, shows "Earth to Star in N rolls", and
+offers **Play again** (same dinos, new roll-off) and **Change dinos** (back to the
+picker for the same number of players).
 
 Two to six players take turns on one device. The six dinos are Rex, Stego,
 Trike, Long, Ptero and Anky; each player picks one, and that dino is their token,
@@ -72,11 +75,20 @@ random, never on the start or the Star.
 
 ## Change the art
 
-Every picture in the game — the six dinos, the ten grounds, the sky and the
-board marks — is a file under `public/assets/`. Replace one with a file of the
-same name, reload the page, and the board uses it: no code change, no rebuild.
-`public/assets/README.md` lists each file with its size and the room a
-replacement should keep.
+The six dinos are the only pictures the new UI uses that also ship as files,
+under `public/assets/dinos/`. The running UI does not load them: it uses inline
+copies in `src/ui/dinoArt.ts`, so the tokens can be ringed and sized as SVG.
+To change a dino, edit the SVG in `public/assets/dinos/` and put the same markup
+in `src/ui/dinoArt.ts` (or regenerate that file); replacing the file alone leaves
+the screen unchanged. `public/assets/README.md` lists each 72×72 file and the
+room a replacement should keep.
+
+The rest of the board is code, not files: tile terrain is generated in
+`src/ui/terrain.ts`, the pads, ships, holes and dust are inline in
+`src/ui/boardArt.ts`, and the space backdrop is in `src/ui/sky.ts`. Change those
+files to change the board. The old grounds, sky and board-mark files stay in
+`public/assets/` and its manifest for the asset tests, but the board no longer
+reads them.
 
 ## How it works
 
@@ -93,25 +105,24 @@ key, title, tile picture and entry function, `src/router.ts` maps the hash to a
 key in that list, and `#/` is home. A second game is one entry plus its own
 module; the router and the home screen never change.
 
-`src/ui/` draws. Every picture is a file: `public/assets/manifest.json` lists
-the dinos, grounds, sky objects and board marks, and `src/ui/assets.ts` is the
-only code that turns a key into a path. A missing file leaves a gap; it never
-breaks the screen.
+`src/ui/` draws. The board is generated, not assembled from pictures: tile
+terrain comes from `src/ui/terrain.ts` (five variants per leg), the pads, ships,
+holes and dust from `src/ui/boardArt.ts`, and the space backdrop from
+`src/ui/sky.ts` (one composition per breakpoint). The six dinos are inline
+copies in `src/ui/dinoArt.ts`, drawn by the picker, chips, launch bay, tokens and
+victory card. `public/assets/manifest.json` still lists the dinos, grounds, sky
+objects and board marks for `src/ui/assets.ts`; the sky objects are the only ones
+the shell loads.
 
-Each square paints its leg's ground picture — `grounds/mars.svg` across squares
-41 to 50 — and keeps its number in that leg's ink, above the link and mark
-layers so a trail never covers a digit. The trails are one SVG layer above the
-squares: `linkPath` curves between two square centres and `ribbonPath` tapers it
-from pad to pad. The pads, ships, holes and dust are plain `<img>` marks in a
-second layer above the trails and below the dinos, because `<image>` inside an
-SVG does not paint in every engine. `trapPairs` places both layers from the same
-points, so a trail always ends inside its mark. The link the last move used
-carries `data-live="true"` and draws at full strength while the rest sit back. A
-rocket's source draws the ship on its pad with the flame lit; its landing draws
-a second ship, legs down and flame out, on a landing ring. A dashed segment runs
-from every square into the next, so the route reads even where no trap sits.
+Each square paints one of the leg's terrain variants — Mars red across squares
+41 to 50 — and its number sits in a layer above the trails, marks and tokens, in
+a pill tinted to the leg. Trap and token squares keep their number; the Star's
+100 badge moves to the corner so the star face reads. The trails are one SVG
+layer above the squares: `linkPath` curves between two square centres. The pair
+the last move used carries `data-live="true"` and draws at full strength, with
+the rocket trail flowing, the hole breathing and dust on the landing.
 
-The dinosaurs ride a white disc ringed in their species colour, in an overlay
+The dinosaurs ride inline avatars ringed in their species colour, in an overlay
 layer above the grid, and move with `transform`. That is what lets the current
 player stay full size while other players on the same square shrink to dots. The
 mute icon is still inline SVG from `src/ui/icons.ts`.
