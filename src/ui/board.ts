@@ -232,7 +232,7 @@ function svg<K extends keyof SVGElementTagNameMap>(tag: K): SVGElementTagNameMap
 
 const EARTH_TILE = `<svg class="cell-terrain" viewBox="0 0 30 30" fill="none" aria-hidden="true"><rect width="30" height="30" fill="#184A7C"/><circle cx="15" cy="15" r="10.5" fill="#2B7AC9" stroke="#7EE7A4" stroke-width="1.2"/><path d="M10 12 Q14 9 18 13 Q16 19 11 17 Z" fill="#47B574"/></svg>`;
 
-const STAR_TILE = `<svg class="cell-terrain" viewBox="0 0 30 30" fill="none" aria-hidden="true"><rect width="30" height="30" fill="#E8C252"/><path d="M15 2 L18.5 10 L27 11 L20.8 17 L22.2 25.5 L15 21.5 L7.8 25.5 L9.2 17 L3 11 L11.5 10 Z" fill="#FFD75E" stroke="#745B00" stroke-width="0.9"/><circle cx="12.5" cy="14" r="1" fill="#241A00"/><circle cx="17.5" cy="14" r="1" fill="#241A00"/><path d="M13 17 Q15 18.8 17 17" stroke="#241A00" stroke-width="1" stroke-linecap="round" fill="none"/></svg>`;
+const STAR_TILE = `<svg class="cell-terrain" viewBox="0 0 30 30" fill="none" aria-hidden="true"><rect width="30" height="30" fill="#E8C252"/><circle cx="15" cy="16" r="12.5" fill="#FFE68A" opacity="0.35"/><path d="M15 2 L18.5 10 L27 11 L20.8 17 L22.2 25.5 L15 21.5 L7.8 25.5 L9.2 17 L3 11 L11.5 10 Z" fill="#FFE68A" stroke="#8A6A10" stroke-width="1"/><circle cx="12.5" cy="14" r="1.3" fill="#241A00"/><circle cx="17.5" cy="14" r="1.3" fill="#241A00"/><circle cx="10.4" cy="16.2" r="1" fill="#FF897D" opacity="0.55"/><circle cx="19.6" cy="16.2" r="1" fill="#FF897D" opacity="0.55"/><path d="M12.6 17.2 Q15 19.4 17.4 17.2" stroke="#241A00" stroke-width="1.1" stroke-linecap="round" fill="none"/></svg>`;
 
 export function createBoard(traps: Board): BoardView {
   const frame = el('div', 'board-frame');
@@ -282,10 +282,13 @@ export function createBoard(traps: Board): BoardView {
     }
 
     const num = el('span', `cell-num ${style.bright ? 'num-bright' : 'num-dark'}`, String(square));
-    num.style.background = style.numBg;
     num.setAttribute('aria-hidden', 'true');
-    nums.set(square, num);
-    numbers.append(num);
+    if (square === LAST_SQUARE) num.classList.add('num-star');
+    else num.style.background = style.numBg;
+    const slot = el('span', 'num-slot');
+    slot.append(num);
+    nums.set(square, slot);
+    numbers.append(slot);
 
     cell.append(terrain);
     cells.set(square, cell);
@@ -513,9 +516,11 @@ export function createBoard(traps: Board): BoardView {
   }
 
   function placeNumbers(): void {
-    nums.forEach((num, square) => {
-      const { x, y } = cellBox(square);
-      num.style.transform = `translate(${x + 2}px, ${y + 2}px)`;
+    nums.forEach((slot, square) => {
+      const { x, y, size } = cellBox(square);
+      slot.style.transform = `translate(${x}px, ${y}px)`;
+      slot.style.width = `${size}px`;
+      slot.style.height = `${size}px`;
     });
   }
 

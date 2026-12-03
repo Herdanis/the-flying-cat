@@ -14,6 +14,7 @@ import { animateMove, planFor } from './motion';
 import { showPicker } from './picker';
 import { showRollOff } from './rolloff';
 import { play } from './sound';
+import { SKY_DESKTOP, SKY_MOBILE, SKY_TABLET } from './sky';
 import { showStart } from './start';
 
 let live: { board: BoardView; game: Game } | null = null;
@@ -149,8 +150,21 @@ function startGame(picks: number[], order: number[], onChange: () => void): void
   const body = el('div', 'game-body');
   body.append(stage, side);
 
+  const sky = el('div', 'game-sky');
+  sky.setAttribute('aria-hidden', 'true');
+  const skies = [
+    ['sky-phone', SKY_MOBILE],
+    ['sky-tablet', SKY_TABLET],
+    ['sky-desktop', SKY_DESKTOP],
+  ] as const;
+  for (const [cls, art] of skies) {
+    const layer = el('span', `sky-piece ${cls}`);
+    layer.innerHTML = art;
+    sky.append(layer);
+  }
+
   const screen = el('div', 'screen game-screen');
-  screen.append(header, body);
+  screen.append(sky, header, body);
   mount(screen);
   live = { board, game };
 
@@ -217,10 +231,31 @@ function startGame(picks: number[], order: number[], onChange: () => void): void
       for (let i = 0; i < 18; i++) {
         const bit = el('i', 'victory-bit');
         bit.style.setProperty('--x', `${(i * 37) % 100}%`);
-        bit.style.setProperty('--delay', `${(i % 6) * 0.24}s`);
+        bit.style.setProperty('--delay', `${(i % 7) * 0.26}s`);
         bit.style.setProperty('--spin', `${180 + (i % 5) * 90}deg`);
         bit.style.setProperty('--col', SPECIES.map((s) => s.colour)[i % SPECIES.length]);
         confetti.append(bit);
+      }
+
+      // Fixed sparks keep drifting after the first fall lands.
+      const sparks: [number, number, string, string][] = [
+        [8, 14, '#7ee7a4', 'rect'],
+        [86, 16, '#ffd75e', 'rect'],
+        [12, 66, '#c9a6ff', 'circle'],
+        [90, 60, '#7ee7a4', 'rect'],
+        [22, 88, '#ffd75e', 'circle'],
+        [76, 86, '#c9a6ff', 'rect'],
+        [50, 7, '#ffd75e', 'star'],
+        [34, 76, '#7ee7a4', 'star'],
+        [65, 32, '#c9a6ff', 'circle'],
+      ];
+      for (const [x, y, col, shape] of sparks) {
+        const spark = el('i', `victory-spark ${shape}`);
+        spark.style.setProperty('--x', `${x}%`);
+        spark.style.setProperty('--y', `${y}%`);
+        spark.style.setProperty('--col', col);
+        spark.style.setProperty('--delay', `${(x % 5) * 0.3}s`);
+        confetti.append(spark);
       }
     }
 
@@ -229,7 +264,6 @@ function startGame(picks: number[], order: number[], onChange: () => void): void
     avatar.style.setProperty('--c', species.colour);
     avatar.innerHTML = dinoArt(species.key);
 
-    const kicker = el('span', 'victory-kicker', 'Star reached!');
     const title = el('h2', 'victory-title', `${winner.name} wins!`);
     title.id = 'victory-title';
     const stat = el('p', 'victory-stat', `Earth to Star in ${winner.rolls} rolls`);
@@ -241,7 +275,7 @@ function startGame(picks: number[], order: number[], onChange: () => void): void
       mount(showRollOff(picks, (next) => startGame(picks, next, onChange), onChange));
     });
 
-    const change = el('button', 'btn-secondary victory-change', 'Change dinos');
+    const change = el('button', 'btn-ghost victory-change', 'Change dinos');
     change.type = 'button';
     change.addEventListener('click', () => {
       overlay.remove();
@@ -262,7 +296,7 @@ function startGame(picks: number[], order: number[], onChange: () => void): void
       }
     });
 
-    card.append(avatar, kicker, title, stat, again, change);
+    card.append(avatar, title, stat, again, change);
     overlay.append(confetti, card);
     screen.append(overlay);
     again.focus();

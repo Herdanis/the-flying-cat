@@ -450,9 +450,38 @@ button {
   box-shadow: 0 1px 0 var(--ds-scrim);
 }
 
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 2px solid var(--ds-outline-bright);
+  border-radius: 999px;
+  background: var(--ds-container);
+  color: var(--ds-on);
+  font-family: var(--ds-font-display);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 20px;
+  box-shadow: 0 4px 0 var(--ds-scrim);
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
+}
+
+.btn-ghost:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--ds-scrim);
+}
+
+.btn-ghost:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ds-scrim);
+}
+
 .icon-round:focus-visible,
 .btn-primary:focus-visible,
 .btn-secondary:focus-visible,
+.btn-ghost:focus-visible,
 .count-card:focus-visible,
 .pick-tile:focus-visible,
 .game-card:focus-visible {
@@ -1735,6 +1764,8 @@ button {
    ============================================ */
 
 .game-screen {
+  position: relative;
+  isolation: isolate;
   height: 100dvh;
   min-height: 100dvh;
   display: flex;
@@ -1752,6 +1783,31 @@ button {
   color: var(--ds-on);
   font-family: var(--ds-font-body);
   font-weight: 600;
+}
+
+.game-sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.game-sky-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sky-piece {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+.sky-phone {
+  display: block;
 }
 
 .game-topbar {
@@ -1986,10 +2042,17 @@ button {
   pointer-events: none;
 }
 
-.cell-num {
+.num-slot {
   position: absolute;
   top: 0;
   left: 0;
+  pointer-events: none;
+}
+
+.cell-num {
+  position: absolute;
+  top: 1px;
+  left: 1px;
   padding: 0 2px;
   border-radius: 4px;
   font-family: var(--ds-font-display);
@@ -2005,6 +2068,16 @@ button {
 
 .cell-num.num-dark {
   color: #fff6e5;
+}
+
+.cell-num.num-star {
+  top: auto;
+  left: auto;
+  right: 1px;
+  bottom: 1px;
+  background: rgba(232, 194, 82, 0.96);
+  color: #241a00;
+  font-size: clamp(7px, calc(var(--cell) * 0.28), 12px);
 }
 
 /* ============================================
@@ -2393,8 +2466,45 @@ button {
   height: 11px;
   border-radius: 2px;
   background: var(--col);
-  animation: confettiFall 2.8s linear both;
+  animation: confettiFall 5.6s linear both;
   animation-delay: var(--delay);
+}
+
+.victory-spark {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--col);
+  opacity: 0.9;
+  animation: confettiDrift 3.6s ease-in-out infinite;
+  animation-delay: var(--delay);
+}
+
+.victory-spark.circle {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.victory-spark.star {
+  width: 13px;
+  height: 13px;
+  border-radius: 0;
+  clip-path: polygon(
+    50% 0%,
+    61% 35%,
+    98% 35%,
+    68% 57%,
+    79% 91%,
+    50% 70%,
+    21% 91%,
+    32% 57%,
+    2% 35%,
+    39% 35%
+  );
 }
 
 .victory-card {
@@ -2436,16 +2546,6 @@ button {
   height: 88px;
 }
 
-.victory-kicker {
-  font-family: var(--ds-font-display);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  line-height: 16px;
-  text-transform: uppercase;
-  color: var(--ds-primary);
-}
-
 .victory-title {
   margin: 0;
   font-family: var(--ds-font-display);
@@ -2483,6 +2583,14 @@ button {
    ============================================ */
 
 @media (min-width: 700px) {
+  .sky-phone {
+    display: none;
+  }
+
+  .sky-tablet {
+    display: block;
+  }
+
   .turn-strip {
     padding: 10px 16px 2px;
   }
@@ -2591,6 +2699,14 @@ button {
 }
 
 @media (min-width: 1100px) {
+  .sky-tablet {
+    display: none;
+  }
+
+  .sky-desktop {
+    display: block;
+  }
+
   .game-body {
     flex-direction: row;
     gap: 24px;
@@ -2781,6 +2897,18 @@ button {
   100% {
     transform: translateY(110vh) rotate(var(--spin));
     opacity: 0;
+  }
+}
+
+@keyframes confettiDrift {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0.92;
+  }
+  50% {
+    transform: translateY(-12px) rotate(14deg);
+    opacity: 0.68;
   }
 }
 
