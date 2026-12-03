@@ -50,6 +50,28 @@ button {
   flex-wrap: wrap;
 }
 
+/* The outgoing screen warps out under the incoming one, then is removed. */
+.page-leaving {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: pageWarpOut 0.34s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.page-leaving + * {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes pageWarpOut {
+  to {
+    opacity: 0.85;
+    transform: scale(0.97) translateY(6px);
+  }
+}
+
 /* ============================================
    Design System
    ============================================ */

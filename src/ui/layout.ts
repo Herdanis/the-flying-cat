@@ -17,8 +17,44 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
+const LEAVE_MS = 360;
+let leaving: HTMLElement | null = null;
+let leaveTimer: number | undefined;
+
+/** Drop a screen that is still warping out, so a fast second mount never stacks. */
+function dropLeaving(): void {
+  if (leaveTimer !== undefined) {
+    clearTimeout(leaveTimer);
+    leaveTimer = undefined;
+  }
+  leaving?.remove();
+  leaving = null;
+}
+
 export function mount(node: HTMLElement): void {
-  root().replaceChildren(node);
+  const host = root();
+  dropLeaving();
+  const current = host.firstElementChild;
+  const animate = current instanceof HTMLElement
+    && !prefersReducedMotion()
+    && !document.body.classList.contains('reduced');
+
+  if (!animate) {
+    host.replaceChildren(node);
+    return;
+  }
+
+  // The old screen leaves in place; the new one stays in normal flow above it.
+  current.classList.add('page-leaving');
+  current.setAttribute('aria-hidden', 'true');
+  current.setAttribute('inert', '');
+  host.append(node);
+  leaving = current;
+  leaveTimer = window.setTimeout(() => {
+    leaveTimer = undefined;
+    if (leaving === current) leaving = null;
+    current.remove();
+  }, LEAVE_MS);
 }
 
 export function onViewportChange(fn: () => void): void {
