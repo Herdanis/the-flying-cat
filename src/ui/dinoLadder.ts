@@ -223,36 +223,26 @@ function startGame(picks: number[], order: number[], onChange: () => void): void
 
     const confetti = el('div', 'victory-confetti');
     confetti.setAttribute('aria-hidden', 'true');
-    if (!reduced) {
-      for (let i = 0; i < 18; i++) {
-        const bit = el('i', 'victory-bit');
-        bit.style.setProperty('--x', `${(i * 37) % 100}%`);
-        bit.style.setProperty('--delay', `${(i % 7) * 0.26}s`);
-        bit.style.setProperty('--spin', `${180 + (i % 5) * 90}deg`);
-        bit.style.setProperty('--col', SPECIES.map((s) => s.colour)[i % SPECIES.length]);
-        confetti.append(bit);
-      }
-
-      // Fixed sparks keep drifting after the first fall lands.
-      const sparks: [number, number, string, string][] = [
-        [8, 14, '#7ee7a4', 'rect'],
-        [86, 16, '#ffd75e', 'rect'],
-        [12, 66, '#c9a6ff', 'circle'],
-        [90, 60, '#7ee7a4', 'rect'],
-        [22, 88, '#ffd75e', 'circle'],
-        [76, 86, '#c9a6ff', 'rect'],
-        [50, 7, '#ffd75e', 'star'],
-        [34, 76, '#7ee7a4', 'star'],
-        [65, 32, '#c9a6ff', 'circle'],
-      ];
-      for (const [x, y, col, shape] of sparks) {
-        const spark = el('i', `victory-spark ${shape}`);
-        spark.style.setProperty('--x', `${x}%`);
-        spark.style.setProperty('--y', `${y}%`);
-        spark.style.setProperty('--col', col);
-        spark.style.setProperty('--delay', `${(x % 5) * 0.3}s`);
-        confetti.append(spark);
-      }
+    // The Stitch overlay's fixed confetti pieces, drifting at three speeds.
+    const pieces: [string, number, number, number, number, string][] = [
+      ['cf-rect', 10.94, 12.89, 18, 9, '#7EE7A4'],
+      ['cf-rect', 84.38, 15.43, 20, 9, '#FFD75E'],
+      ['cf-circle', 18.75, 27.34, 14, 14, '#C9A6FF'],
+      ['cf-rect', 76.56, 28.32, 14, 14, '#7EE7A4'],
+      ['cf-circle', 13.28, 72.27, 16, 16, '#FFD75E'],
+      ['cf-rect', 82.03, 74.22, 18, 9, '#C9A6FF'],
+      ['cf-rect', 22.66, 83.98, 16, 8, '#7EE7A4'],
+      ['cf-circle', 73.44, 84.96, 14, 14, '#FFD75E'],
+      ['cf-star', 50, 9.38, 26, 26, '#FFD75E'],
+    ];
+    for (const [shape, x, y, w, h, colour] of pieces) {
+      const piece = el('i', shape);
+      piece.style.setProperty('--x', `${x}%`);
+      piece.style.setProperty('--y', `${y}%`);
+      piece.style.setProperty('--w', `${w}px`);
+      piece.style.setProperty('--h', `${h}px`);
+      piece.style.setProperty('--col', colour);
+      confetti.append(piece);
     }
 
     const card = el('div', 'victory-card');

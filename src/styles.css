@@ -443,7 +443,7 @@ button {
 }
 
 .count-card:hover {
-  transform: translateY(-3px) scale(1.015);
+  transform: translateY(-5px) scale(1.02);
 }
 
 .count-card:active {
@@ -670,7 +670,7 @@ button {
 }
 
 .pick-tile:hover:not(:disabled) {
-  transform: translateY(-3px) scale(1.02);
+  transform: translateY(-4px) scale(1.02);
 }
 
 .pick-tile:hover:not(:disabled) .pick-art {
@@ -913,6 +913,7 @@ button {
 .order-row.is-first {
   border-color: var(--ds-secondary);
   background: var(--ds-container-high);
+  animation: firstPulse 2.4s ease-in-out infinite;
 }
 
 .order-who {
@@ -1527,30 +1528,21 @@ button {
 }
 
 .game-sky-art > g {
-  animation: spaceFloat 5.6s ease-in-out infinite;
+  animation: spaceFloat 6s ease-in-out infinite;
 }
 
 .game-sky-art > g:nth-of-type(2n) {
-  animation-duration: 7.2s;
-  animation-delay: 1.1s;
-}
-
-.game-sky-art > circle {
-  animation: starTwinkle 3.4s ease-in-out infinite;
-}
-
-.game-sky-art > circle:nth-of-type(2n) {
-  animation-duration: 4.8s;
-  animation-delay: 0.9s;
+  animation-duration: 7.5s;
+  animation-delay: 0.8s;
 }
 
 .game-sky-art > path {
-  animation: starTwinkle 3.2s ease-in-out infinite;
-  animation-delay: 0.4s;
+  animation: starTwinkle 2.8s ease-in-out infinite;
 }
 
 .game-topbar {
   flex: none;
+  animation: introFloatIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .game-body {
@@ -1568,7 +1560,7 @@ button {
   order: 1;
   min-width: 0;
   padding: 6px 12px 2px;
-  animation: introRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+  animation: introFloatIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
 }
 
 .turn-head {
@@ -1617,8 +1609,8 @@ button {
   background: var(--ds-container-high);
   border-color: var(--ds-secondary);
   color: var(--ds-on);
-  box-shadow: 0 0 14px rgba(126, 231, 164, 0.3), 0 3px 0 var(--ds-scrim);
-  animation: chipPulse 2.4s ease-in-out infinite;
+  box-shadow: 0 0 14px rgba(126, 231, 164, 0.35), 0 3px 0 var(--ds-scrim);
+  animation: activePulse 2.4s ease-in-out infinite;
 }
 
 .chip-art {
@@ -1685,7 +1677,7 @@ button {
   border-radius: 16px;
   background: var(--ds-surface);
   box-shadow: 0 4px 0 var(--ds-scrim);
-  animation: introRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+  animation: introFloatIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
 }
 
 .board {
@@ -1753,7 +1745,7 @@ button {
 .cell.is-star {
   border: 2px solid var(--ds-primary);
   box-shadow: 0 0 12px rgba(255, 215, 94, 0.5);
-  animation: starShimmer 3.2s ease-in-out infinite;
+  animation: starShimmer 2.6s ease-in-out infinite;
 }
 
 .cell.is-earth {
@@ -1848,13 +1840,14 @@ button {
   animation: holeBreathe 3.2s ease-in-out infinite;
 }
 
-.link[data-live='true'] {
-  filter: drop-shadow(0 0 4px rgba(255, 246, 229, 0.35));
-  animation: trailPulse 1.4s ease-in-out infinite;
+.link-rocket {
+  filter: drop-shadow(0 0 4px rgba(126, 231, 164, 0.55));
+  animation: rocketPulse 2.2s ease-in-out infinite;
 }
 
-.link-rocket .trail-glow {
-  animation: rocketPulse 2.8s ease-in-out infinite;
+.link-hole[data-live='true'] {
+  filter: drop-shadow(0 0 6px rgba(201, 166, 255, 0.85));
+  animation: trailPulse 2.4s ease-in-out infinite;
 }
 
 .link[data-live='true'] .trail-glow {
@@ -1947,7 +1940,7 @@ button {
     transform: translateY(0) scale(1);
   }
   45% {
-    transform: translateY(-22%) scale(1.18);
+    transform: translateY(-72%) scale(1.22);
   }
   100% {
     transform: translateY(0) scale(1);
@@ -1995,7 +1988,7 @@ button {
 .launch-bay {
   order: 3;
   flex: none;
-  animation: introRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+  animation: introFloatIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2084,7 +2077,7 @@ button {
 .roll-panel {
   order: 4;
   flex: none;
-  animation: introRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+  animation: introFloatIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -2230,40 +2223,33 @@ button {
   pointer-events: none;
 }
 
-.victory-bit {
-  position: absolute;
-  top: -14px;
-  left: var(--x);
-  width: 7px;
-  height: 11px;
-  border-radius: 2px;
-  background: var(--col);
-  animation: confettiFall 5.6s linear both;
-  animation-delay: var(--delay);
-}
-
-.victory-spark {
+.victory-confetti i {
   position: absolute;
   left: var(--x);
   top: var(--y);
-  width: 9px;
-  height: 9px;
+  width: var(--w);
+  height: var(--h);
   border-radius: 2px;
   background: var(--col);
-  opacity: 0.9;
   animation: confettiDrift 3.6s ease-in-out infinite;
-  animation-delay: var(--delay);
+  transform-origin: center;
 }
 
-.victory-spark.circle {
-  width: 7px;
-  height: 7px;
+.victory-confetti i:nth-child(2n) {
+  animation-duration: 4.2s;
+  animation-delay: 0.4s;
+}
+
+.victory-confetti i:nth-child(3n) {
+  animation-duration: 3.1s;
+  animation-delay: 0.8s;
+}
+
+.victory-confetti .cf-circle {
   border-radius: 50%;
 }
 
-.victory-spark.star {
-  width: 13px;
-  height: 13px;
+.victory-confetti .cf-star {
   border-radius: 0;
   clip-path: polygon(
     50% 0%,
@@ -2320,6 +2306,7 @@ button {
 
 .victory-title {
   margin: 0;
+  animation: introRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
   font-family: var(--ds-font-display);
   font-size: 32px;
   font-weight: 700;
@@ -2329,6 +2316,7 @@ button {
 
 .victory-stat {
   margin: 0 0 8px;
+  animation: introRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
   font-size: 15px;
   font-weight: 600;
   line-height: 22px;
@@ -2337,10 +2325,12 @@ button {
 
 .victory-again {
   width: 100%;
+  animation: introRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
 }
 
 .victory-change {
   width: 100%;
+  animation: introRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
 }
 
 .icon-round:focus-visible,
@@ -2647,13 +2637,13 @@ button {
     transform: translate(0, 0) rotate(0deg) scale(1);
   }
   25% {
-    transform: translate(-6%, -2%) rotate(-6deg) scale(1.06);
+    transform: translate(-3%, 2%) rotate(-6deg) scale(1.06);
   }
   50% {
-    transform: translate(5%, -3%) rotate(6deg) scale(1.08);
+    transform: translate(3%, -2%) rotate(6deg) scale(1.08);
   }
   75% {
-    transform: translate(-4%, 1%) rotate(-4deg) scale(1.06);
+    transform: translate(-2%, 1%) rotate(-4deg) scale(1.06);
   }
 }
 
@@ -2676,14 +2666,14 @@ button {
 
 @keyframes portalRingExpand {
   0% {
-    width: 10px;
-    height: 10px;
+    width: 12px;
+    height: 12px;
     opacity: 0.95;
     border-width: 3px;
   }
   100% {
-    width: 54px;
-    height: 54px;
+    width: 68px;
+    height: 68px;
     opacity: 0;
     border-width: 1px;
   }
@@ -2710,23 +2700,23 @@ button {
   }
 }
 
-@keyframes chipPulse {
+@keyframes activePulse {
   0%,
   100% {
-    box-shadow: 0 0 12px rgba(126, 231, 164, 0.28), 0 3px 0 var(--ds-scrim);
+    transform: translateY(-2px) scale(1);
   }
   50% {
-    box-shadow: 0 0 18px rgba(126, 231, 164, 0.5), 0 3px 0 var(--ds-scrim);
+    transform: translateY(-3px) scale(1.03);
   }
 }
 
 @keyframes trailPulse {
   0%,
   100% {
-    filter: drop-shadow(0 0 3px rgba(255, 246, 229, 0.3));
+    filter: drop-shadow(0 0 6px rgba(201, 166, 255, 0.8));
   }
   50% {
-    filter: drop-shadow(0 0 7px rgba(255, 246, 229, 0.65));
+    filter: drop-shadow(0 0 10px rgba(201, 166, 255, 1));
   }
 }
 
@@ -2770,29 +2760,6 @@ button {
   }
   to {
     opacity: 1;
-  }
-}
-
-@keyframes confettiFall {
-  0% {
-    transform: translateY(0) rotate(0deg);
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(110vh) rotate(var(--spin));
-    opacity: 0;
-  }
-}
-
-@keyframes confettiDrift {
-  0%,
-  100% {
-    transform: translateY(0) rotate(0deg);
-    opacity: 0.92;
-  }
-  50% {
-    transform: translateY(-12px) rotate(14deg);
-    opacity: 0.68;
   }
 }
 
