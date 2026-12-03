@@ -6,23 +6,25 @@ import { LAST_SQUARE, LEGS } from '../game/board';
 import type { Board } from '../game/randomBoard';
 import { SPECIES } from '../game/species';
 import type { Game } from '../game/state';
-import { asset, groundFor } from './assets';
-import { el, faceImg } from './layout';
+import { tokenArt } from './dinoArt';
+import { el } from './layout';
 import { linkPath, pointOn, ribbonPath, type LinkGeometry } from './links';
+import { terrainSvg, LEG_STYLE, legIcon } from './terrain';
+import { DUST, HOLE_EXIT, HOLE_SOURCE, LANDING_PAD, LAUNCH_PAD } from './boardArt';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const DOT_MIN_TILE = 44;
 const DOT_MAX = 2;
 const DARK_INK = '#2a1f08';
 const LIGHT_INK = '#e8eeff';
-const DARK_HALO = '#ffe9c9';
-const LIGHT_HALO = '#101a3a';
 // Mars, Jupiter, Saturn and Star are bright enough for dark numbers.
 const BRIGHT_LEGS = new Set([4, 5, 6, 9]);
 // The mock's tile size; every mark is measured against it.
 const MOCK_CELL = 54;
 // Room the token's ring takes outside its disc.
 const RING = 2;
+const TOKEN_MIN = 30;
+const TOKEN_MAX = 36;
 
 export interface MarkSize {
   frac: number;
@@ -30,7 +32,6 @@ export interface MarkSize {
 }
 
 // Trap marks: a share of the cell, never under the floor a phone can show.
-// The source hole is the big one; the exit keeps its own, smaller floor.
 // The art carries its own transparent margin, so the pads fill the tile.
 export const MARK = {
   hole: { frac: 0.8, floor: 22 },
@@ -165,9 +166,6 @@ export interface BayBox {
   height: number;
 }
 
-// A waiting dino takes this share of the bay's height.
-const BAY_TOKEN = 0.7;
-
 /** Player indexes still waiting off the board, in player order. */
 export function bayOrder(positions: readonly number[]): number[] {
   return positions.flatMap((position, i) => (position === 0 ? [i] : []));
@@ -232,144 +230,193 @@ function svg<K extends keyof SVGElementTagNameMap>(tag: K): SVGElementTagNameMap
   return document.createElementNS(SVG_NS, tag);
 }
 
+const EARTH_TILE = `<svg class="cell-terrain" viewBox="0 0 30 30" fill="none" aria-hidden="true"><rect width="30" height="30" fill="#184A7C"/><circle cx="15" cy="15" r="10.5" fill="#2B7AC9" stroke="#7EE7A4" stroke-width="1.2"/><path d="M10 12 Q14 9 18 13 Q16 19 11 17 Z" fill="#47B574"/></svg>`;
+
+const STAR_TILE = `<svg class="cell-terrain" viewBox="0 0 30 30" fill="none" aria-hidden="true"><rect width="30" height="30" fill="#E8C252"/><path d="M15 2 L18.5 10 L27 11 L20.8 17 L22.2 25.5 L15 21.5 L7.8 25.5 L9.2 17 L3 11 L11.5 10 Z" fill="#FFD75E" stroke="#745B00" stroke-width="0.9"/><circle cx="12.5" cy="14" r="1" fill="#241A00"/><circle cx="17.5" cy="14" r="1" fill="#241A00"/><path d="M13 17 Q15 18.8 17 17" stroke="#241A00" stroke-width="1" stroke-linecap="round" fill="none"/></svg>`;
+
 export function createBoard(traps: Board): BoardView {
-  const wrap = el('div', 'board-wrap');
+  const frame = el('div', 'board-frame');
   const board = el('div', 'board');
   board.setAttribute('role', 'img');
-  board.setAttribute('aria-label', `Board of ${LAST_SQUARE} squares from Earth to Star`);
+  board.setAttribute('aria-label', `Dino Ladder board: ${LAST_SQUARE} squares from Earth to Star`);
 
+  const legs = el('div', 'leg-gutter');
+  legs.setAttribute('aria-hidden', 'true');
+  LEG_STYLE.forEach((style, i) => {
+    const label = el('div', 'leg');
+    label.style.gridRow = String(10 - i);
+    const icon = el('span', 'leg-icon');
+    icon.innerHTML = legIcon(style.icon, style.colour);
+    label.append(
+      icon,
+      el('span', 'leg-full', LEGS[i] ?? style.name),
+      el('span', 'leg-short', style.short),
+    );
+    legs.append(label);
+  });
+
+  const area = el('div', 'board-area');
   const cells = new Map<number, HTMLElement>();
+  const numbers = el('div', 'numbers');
+  numbers.setAttribute('aria-hidden', 'true');
+  const nums = new Map<number, HTMLElement>();
 
   for (let square = 1; square <= LAST_SQUARE; square++) {
     const { column, row } = cellGridPos(square);
     const leg = Math.floor((square - 1) / 10);
-    const ink = numberInk(leg);
+    const style = LEG_STYLE[leg];
     const cell = el('div', 'cell');
     cell.dataset.square = String(square);
-    cell.style.gridColumn = String(column);
+    cell.style.gridColumn = String(column - 1);
     cell.style.gridRow = String(row);
-    cell.style.setProperty('--num', ink);
-    cell.style.setProperty('--halo', ink === DARK_INK ? DARK_HALO : LIGHT_HALO);
 
-    // Html ground, not a css background: every engine paints an img.
-    const ground = document.createElement('img');
-    ground.className = 'ground';
-    ground.src = groundFor(leg);
-    ground.alt = '';
-    ground.setAttribute('aria-hidden', 'true');
-    ground.draggable = false;
-    cell.append(ground);
-
-    const num = el('span', 'cell-num', String(square));
-    num.setAttribute('aria-hidden', 'true');
-    cell.append(num);
-
+    const terrain = el('span', 'cell-art');
     if (square === LAST_SQUARE) {
-      const star = document.createElement('img');
-      star.className = 'cell-mark';
-      star.src = asset('marks', 'star');
-      star.alt = '';
-      star.draggable = false;
-      cell.append(star);
+      terrain.innerHTML = STAR_TILE;
+      cell.classList.add('is-star');
+    } else if (square === 1) {
+      terrain.innerHTML = EARTH_TILE;
+      cell.classList.add('is-earth');
+    } else {
+      terrain.innerHTML = terrainSvg(style.name, style.base, square);
     }
 
-    cells.set(square, cell);
-    board.append(cell);
-  }
+    const num = el('span', `cell-num ${style.bright ? 'num-bright' : 'num-dark'}`, String(square));
+    num.style.background = style.numBg;
+    num.setAttribute('aria-hidden', 'true');
+    nums.set(square, num);
+    numbers.append(num);
 
-  LEGS.forEach((name, leg) => {
-    const label = el('div', 'leg', name);
-    label.style.gridRow = String(10 - leg);
-    board.append(label);
-  });
+    cell.append(terrain);
+    cells.set(square, cell);
+    area.append(cell);
+  }
 
   const links = svg('svg');
   links.setAttribute('class', 'links');
   links.setAttribute('aria-hidden', 'true');
-  board.append(links);
-
-  const marks = el('div', 'marks');
-  marks.setAttribute('aria-hidden', 'true');
-  board.append(marks);
+  area.append(links);
 
   const overlay = el('div', 'overlay');
-  const bay = el('div', 'bay');
-  bay.setAttribute('aria-hidden', 'true');
-  wrap.append(board, bay, overlay);
+  area.append(overlay, numbers);
+
+  board.append(legs, area);
+  frame.append(board);
 
   const pieces: HTMLElement[] = [];
   const badges = new Map<number, HTMLElement>();
-  const baySeats = new Map<number, { index: number; count: number }>();
   const colors = SPECIES.map((species) => species.colour);
   let live: LinkPair | null = null;
-  let cellPx = 0;
-  let gapPx = 0;
-  let linkShift = { x: 0, y: 0 };
+  let cellPx = 30;
+  let gapPx = 3;
+  let lastGame: Game | null = null;
+  let observer: ResizeObserver | null = null;
+
+  // ============================================
+  // Fit
+  // ============================================
+
+  /** Size the tiles from the viewport and the shell's own chrome. */
+  function fit(): void {
+    const style = getComputedStyle(frame);
+    const legW = parseFloat(style.getPropertyValue('--leg-w')) || 34;
+    const gap = parseFloat(style.getPropertyValue('--cell-gap')) || 3;
+    const borderX = parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
+    const borderY = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+    const frameX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+    const frameY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const desktop = width >= 1100;
+    const tablet = width >= 700;
+
+    let availW: number;
+    let availH: number;
+    if (desktop) {
+      // Board column beside the 360px sidebar, inside the body's 24px gutters.
+      availW = width - 360 - 24 - 48 - frameX - borderX - legW - 10 * gap;
+      availH = height - 64 - 20 - 24 - frameY - borderY - 9 * gap;
+    } else {
+      // Reserve the header, turns, bay and roll panel generously; the tile is
+      // usually width-limited anyway.
+      const chrome = tablet ? 350 : 360;
+      const pageX = tablet ? 32 : 16;
+      availW = width - pageX - frameX - borderX - legW - 10 * gap;
+      availH = height - chrome - frameY - borderY - 9 * gap;
+    }
+
+    if (availW <= 0 || availH <= 0) return;
+    const cell = Math.max(20, Math.floor(Math.min(availW / 10, availH / 10)));
+    cellPx = cell;
+    gapPx = gap;
+    frame.style.setProperty('--cell', `${cell}px`);
+  }
 
   // ============================================
   // Links
   // ============================================
 
-  function trapImg(
-    pair: TrapPair,
-    mark: TrapMark,
-    origin: { x: number; y: number },
-  ): HTMLImageElement {
-    const img = document.createElement('img');
-    img.className = 'trap-mark';
-    img.src = asset('marks', mark.key);
-    img.alt = '';
-    img.draggable = false;
-    img.dataset.mark = mark.key;
-    img.dataset.from = String(pair.from);
-    img.dataset.to = String(pair.to);
-    img.dataset.live = String(pair.live);
-    img.style.width = `${mark.size}px`;
-    img.style.height = `${mark.size}px`;
-    img.style.transform =
-      `translate(${origin.x + mark.x}px, ${origin.y + mark.y}px) translate(-50%, -50%)`;
-    return img;
+  function art(markup: string, x: number, y: number, k: number, extra = ''): SVGGElement {
+    const group = svg('g');
+    group.setAttribute('transform', `translate(${x} ${y}) scale(${k})`);
+    if (extra) group.setAttribute('class', extra);
+    group.innerHTML = markup;
+    return group;
   }
 
-  function trail(d: string, fill: string, faint: boolean): SVGPathElement {
+  function stroke(d: string, colour: string, width: number, opacity: number, cls: string): SVGPathElement {
     const path = svg('path');
     path.setAttribute('d', d);
-    path.setAttribute('fill', fill);
-    path.setAttribute('opacity', faint ? '0.45' : '0.95');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', colour);
+    path.setAttribute('stroke-width', String(width));
+    path.setAttribute('stroke-linecap', 'round');
+    path.setAttribute('opacity', String(opacity));
+    path.setAttribute('class', cls);
     return path;
   }
 
   function drawLinks(): void {
-    const box = links.getBoundingClientRect();
-    const cell = cells.get(1)?.getBoundingClientRect().width ?? 0;
+    // Geometry comes from the fitted tile size, not the DOM: the board is a grid
+    // of known columns, so every centre is arithmetic.
     links.replaceChildren();
-    marks.replaceChildren();
-    if (box.width <= 0 || cell <= 0) return;
-    links.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+    if (cellPx <= 0) return;
+    const width = cellPx * 10 + gapPx * 9;
+    links.setAttribute('viewBox', `0 0 ${width} ${width}`);
+    const cell = cellPx;
+    const gap = gapPx;
+    const k = cell / 30;
 
-    // The svg spans all ten tiles, so it holds the nine gaps between them.
-    const gap = Math.max(0, (box.width - cell * 10) / 9);
-
-    // The marks are html, so their origin is the board's, not the svg's.
-    const base = board.getBoundingClientRect();
-    const origin = { x: box.left - base.left, y: box.top - base.top };
-
-    cellPx = cell;
-    gapPx = gap;
-    const o = overlay.getBoundingClientRect();
-    linkShift = { x: box.left - o.left, y: box.top - o.top };
-
-    for (const pair of trapPairs(traps, cell, live, gap)) {
+    const add = (kind: TrapKind, from: number, to: number): void => {
+      const on = live?.from === from && live?.to === to;
+      const g = linkPath(from, to, cell, gap);
       const group = svg('g');
-      group.setAttribute('class', 'link');
-      group.dataset.live = String(pair.live);
-      group.dataset.from = String(pair.from);
-      group.dataset.to = String(pair.to);
-      const fill = pair.kind === 'rocket' ? '#7ee7a4' : '#c9a6ff';
-      pair.trails.forEach((d, i) => group.append(trail(d, fill, i === 0)));
+      group.setAttribute('class', `link link-${kind}`);
+      group.dataset.live = String(on);
+      group.dataset.from = String(from);
+      group.dataset.to = String(to);
+
+      if (kind === 'rocket') {
+        group.append(
+          stroke(g.d, '#7ee7a4', cell * 0.17, on ? 0.7 : 0.42, 'trail-glow'),
+          stroke(g.d, '#a8f5c4', cell * 0.07, on ? 1 : 0.85, 'trail-core trail-flow'),
+          art(LAUNCH_PAD, g.start.x, g.start.y, k),
+          art(LANDING_PAD, g.end.x, g.end.y + 1 * k, k),
+          art(DUST, g.end.x, g.end.y, k, 'dust'),
+        );
+      } else {
+        group.append(
+          stroke(g.d, '#c9a6ff', cell * 0.17, on ? 0.75 : 0.44, 'trail-glow'),
+          stroke(g.d, '#ecdfff', cell * 0.065, on ? 1 : 0.8, 'trail-core'),
+          art(HOLE_SOURCE, g.start.x, g.start.y, k, 'vortex'),
+          art(HOLE_EXIT, g.end.x, g.end.y, k),
+        );
+      }
       links.append(group);
-      for (const mark of pair.marks) marks.append(trapImg(pair, mark, origin));
-    }
+    };
+
+    for (const [from, to] of traps.holes) add('hole', from, to);
+    for (const [from, to] of traps.rockets) add('rocket', from, to);
   }
 
   function markLink(link: LinkPair | null): void {
@@ -384,63 +431,52 @@ export function createBoard(traps: Board): BoardView {
   function ensurePieces(game: Game): void {
     while (pieces.length < game.players.length) {
       const piece = el('div', 'token');
+      const art = el('span', 'token-art');
+      art.setAttribute('aria-hidden', 'true');
+      piece.append(art);
       pieces.push(piece);
       overlay.append(piece);
     }
 
-    // The face is the picked dino; only a changed species touches the token.
     game.players.forEach((player, i) => {
-      const key = SPECIES[player.species % SPECIES.length].key;
-      const face = pieces[i].firstElementChild;
-      if (face instanceof HTMLImageElement && face.dataset.dino === key) return;
-      pieces[i].replaceChildren(faceImg(key));
+      const species = SPECIES[player.species % SPECIES.length];
+      const art = pieces[i].querySelector('.token-art');
+      if (art instanceof HTMLElement && art.dataset.dino === species.key) return;
+      if (art instanceof HTMLElement) {
+        art.innerHTML = tokenArt(species.key, species.colour);
+        art.dataset.dino = species.key;
+      }
     });
   }
 
   function cellBox(square: number): { x: number; y: number; size: number } {
-    const cell = cells.get(Math.min(Math.max(square, 1), LAST_SQUARE));
-    if (!cell) return { x: 0, y: 0, size: 0 };
-    const c = cell.getBoundingClientRect();
-    const o = overlay.getBoundingClientRect();
-    return { x: c.left - o.left, y: c.top - o.top, size: c.width };
-  }
-
-  function bayBox(): BayBox {
-    const b = bay.getBoundingClientRect();
-    const o = overlay.getBoundingClientRect();
-    return { x: b.left - o.left, y: b.top - o.top, width: b.width, height: b.height };
-  }
-
-  /** Record every waiting player's bay slot; the mover keeps its old one to fly from. */
-  function seatBay(game: Game): number[] {
-    const waiting = bayOrder(game.players.map((player) => player.position));
-    waiting.forEach((i, index) => baySeats.set(i, { index, count: waiting.length }));
-    return waiting;
+    const { column, row } = cellGridPos(Math.min(Math.max(square, 1), LAST_SQUARE));
+    const step = cellPx + gapPx;
+    return { x: (column - 2) * step, y: (row - 1) * step, size: cellPx };
   }
 
   function place(playerIndex: number, square: number, instant = false): void {
     const piece = pieces[playerIndex];
     if (!piece) return;
 
-    const slot = Number(piece.dataset.slot ?? '0');
-    const seat = piece.classList.contains('dot')
-      ? SEAT.dot
-      : piece.classList.contains('current')
-        ? SEAT.current
-        : SEAT.other;
-    const parked = baySeats.get(playerIndex) ?? { index: 0, count: 1 };
-
-    let at: { x: number; y: number };
-    let size: number;
     if (square === 0) {
-      const box = bayBox();
-      at = baySeat(parked.index, parked.count, box);
-      size = box.height * BAY_TOKEN;
-    } else {
-      const box = cellBox(square);
-      at = seatCentre(box, seat, slot);
-      size = box.size * seat.size;
+      piece.classList.add('waiting');
+      return;
     }
+    piece.classList.remove('waiting');
+
+    const slot = Number(piece.dataset.slot ?? '0');
+    const dot = piece.classList.contains('dot');
+    const seat = dot ? SEAT.dot : piece.classList.contains('current') ? SEAT.current : SEAT.other;
+    const box = cellBox(square);
+    const size = dot
+      ? box.size * seat.size
+      : Math.min(TOKEN_MAX, Math.max(TOKEN_MIN, box.size * 0.8));
+    const at = seatCentre(
+      box,
+      dot ? seat : { ...seat, size: size / Math.max(box.size, 1) },
+      slot,
+    );
 
     piece.style.setProperty('--tk', `${size}px`);
     if (instant) piece.classList.add('no-anim');
@@ -448,11 +484,15 @@ export function createBoard(traps: Board): BoardView {
     if (instant) {
       void piece.offsetWidth;
       piece.classList.remove('no-anim');
+    } else {
+      piece.classList.remove('hopping');
+      void piece.offsetWidth;
+      piece.classList.add('hopping');
     }
   }
 
   function reseat(game: Game): void {
-    for (const i of seatBay(game)) place(i, 0);
+    game.players.forEach((player, i) => place(i, player.position));
   }
 
   function placeAt(playerIndex: number, x: number, y: number, scale = 1): void {
@@ -469,10 +509,14 @@ export function createBoard(traps: Board): BoardView {
   /** A sampler along the trap's own drawn curve: t 0→1, in the overlay's pixels. */
   function curveFor(from: number, to: number): (t: number) => { x: number; y: number } {
     const geometry = linkPath(from, to, cellPx, gapPx);
-    return (t) => {
-      const point = pointOn(geometry, t);
-      return { x: point.x + linkShift.x, y: point.y + linkShift.y };
-    };
+    return (t) => pointOn(geometry, t);
+  }
+
+  function placeNumbers(): void {
+    nums.forEach((num, square) => {
+      const { x, y } = cellBox(square);
+      num.style.transform = `translate(${x + 2}px, ${y + 2}px)`;
+    });
   }
 
   function seatChip(badge: HTMLElement, square: number): void {
@@ -482,7 +526,6 @@ export function createBoard(traps: Board): BoardView {
   }
 
   function planPieces(game: Game): Map<number, SquarePlan> {
-    seatBay(game);
     const groups = new Map<number, number[]>();
     game.players.forEach((player, i) => {
       if (player.position === 0) return;
@@ -502,6 +545,7 @@ export function createBoard(traps: Board): BoardView {
       piece.style.setProperty('--c', colors[player.colorIndex] ?? colors[0]);
       piece.classList.toggle('current', i === game.turn);
       if (player.position === 0) {
+        piece.classList.add('waiting');
         piece.classList.remove('dot', 'gone');
         return;
       }
@@ -512,6 +556,7 @@ export function createBoard(traps: Board): BoardView {
       const dot = i !== game.turn && group.length > 1;
       const slot = group.filter((n) => n !== game.turn).indexOf(i);
 
+      piece.classList.remove('waiting');
       piece.classList.toggle('dot', dot);
       piece.classList.toggle('gone', dot && slot >= plan.dots);
       if (dot) piece.dataset.slot = String(slot);
@@ -545,8 +590,12 @@ export function createBoard(traps: Board): BoardView {
 
   /** Full repaint: also the resize path, since a tile can cross the dot threshold. */
   function paint(game: Game): void {
+    lastGame = game;
+    watch();
+    fit();
+    placeNumbers();
     ensurePieces(game);
-    if (links.childElementCount === 0) drawLinks();
+    drawLinks();
     paintChips(planPieces(game));
     game.players.forEach((player, i) => place(i, player.position, true));
   }
@@ -556,8 +605,19 @@ export function createBoard(traps: Board): BoardView {
     paint(game);
   }
 
+  /** Re-fit when the stage itself changes size (fonts, wrapping chips, rotation). */
+  function watch(): void {
+    if (observer || typeof ResizeObserver === 'undefined') return;
+    const stage = frame.parentElement;
+    if (!stage) return;
+    observer = new ResizeObserver(() => {
+      if (lastGame) reflow(lastGame);
+    });
+    observer.observe(stage);
+  }
+
   return {
-    el: wrap,
+    el: frame,
     render: paint,
     place,
     reseat,

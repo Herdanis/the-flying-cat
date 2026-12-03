@@ -37,8 +37,9 @@ export function linkPath(from: number, to: number, cell: number, gap: number): L
   const dy = end.y - start.y;
   const length = Math.hypot(dx, dy) || 1;
   // Alternate the bow so parallel links between the same rows stay apart.
+  // A fixed fraction of a tile keeps long hops near straight, as the mock draws them.
   const bend = (from + to) % 2 === 0 ? 1 : -1;
-  const bow = Math.min(cell * 0.48, length * 0.35) * bend;
+  const bow = cell * 0.42 * bend;
   const control = {
     x: round((start.x + end.x) / 2 - (dy / length) * bow),
     y: round((start.y + end.y) / 2 + (dx / length) * bow),

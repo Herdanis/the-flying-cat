@@ -8,7 +8,6 @@ import { asset } from './ui/assets';
 import { remeasure } from './ui/dinoLadder';
 import { TUMBLE_MS } from './ui/dice';
 import { onViewportChange, el, prefersReducedMotion } from './ui/layout';
-import { HOP_MS } from './ui/motion';
 
 const SKY: [string, string][] = [
   ['nebulaA', 'sky-nebula-a'],
@@ -68,7 +67,6 @@ function createSky(): void {
 // ============================================
 
 function boot(): void {
-  document.documentElement.style.setProperty('--hop', `${HOP_MS}ms`);
   document.documentElement.style.setProperty('--tumble', `${TUMBLE_MS}ms`);
   createSky();
   start();

@@ -42,6 +42,14 @@ describe('Game', () => {
     expect(g.turn).toBe(0);
   });
 
+  test('counts every roll per player', () => {
+    const g = new Game(2, 1);
+    g.roll(() => 1);
+    g.roll(() => 1);
+    g.roll(() => 1);
+    expect(g.players.map((p) => p.rolls)).toEqual([2, 1]);
+  });
+
   test('a win stops the game', () => {
     const g = new Game(2, 1);
     g.players[0].position = 97;

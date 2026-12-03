@@ -9,10 +9,10 @@ export interface Species {
 }
 
 export const SPECIES: Species[] = [
-  { key: 'rex', name: 'Rex', colour: '#ff6b5a' },
-  { key: 'stego', name: 'Stego', colour: '#4fb0ff' },
-  { key: 'trike', name: 'Trike', colour: '#f5b21a' },
-  { key: 'long', name: 'Long', colour: '#3fbf6f' },
-  { key: 'ptero', name: 'Ptero', colour: '#9b6bff' },
-  { key: 'anky', name: 'Anky', colour: '#ff8a3d' },
+  { key: 'rex', name: 'Rex', colour: '#7ee7a4' },
+  { key: 'stego', name: 'Stego', colour: '#ffd75e' },
+  { key: 'trike', name: 'Trike', colour: '#c9a6ff' },
+  { key: 'long', name: 'Long', colour: '#67e8f9' },
+  { key: 'ptero', name: 'Ptero', colour: '#ff897d' },
+  { key: 'anky', name: 'Anky', colour: '#ffb870' },
 ];

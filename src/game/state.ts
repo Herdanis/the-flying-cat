@@ -16,6 +16,8 @@ export interface Player {
   species: number;
   /** Board square, 1-based; 0 means still waiting in the launch bay. */
   position: number;
+  /** Rolls this player has thrown, the winning one included. */
+  rolls: number;
 }
 
 export class Game {
@@ -45,6 +47,7 @@ export class Game {
       colorIndex: species[i],
       species: species[i],
       position: 0,
+      rolls: 0,
     }));
     this.turn = this.order[0];
   }
@@ -61,6 +64,7 @@ export class Game {
     const face = Math.min(Math.max(Math.trunc(dice()), 1), 6);
     const result = applyMove(this.board, this.players[this.turn].position, face);
     this.players[this.turn].position = result.at;
+    this.players[this.turn].rolls += 1;
 
     const who = this.players[this.turn].name;
     this.log = describe(who, face, result);

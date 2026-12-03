@@ -23,7 +23,7 @@ external — no `currentColor`, no web fonts, no images, no stylesheets.
 
 | Canvas | Where |
 |---|---|
-| 112 × 112 | dinos |
+| 72 × 72 | dinos |
 | 100 × 100 | grounds, marks |
 | 320 × 320 · 192 × 192 · 88 × 88 · 60 × 60 · 200 × 80 · 320 × 200 | sky: sun, planet, satellite, moon, comet, nebulae |
 
@@ -34,12 +34,12 @@ outside it risks clipping or crowding a neighbour.
 
 | Key | Canvas | Safe area | A replacement must keep |
 |---|---|---|---|
-| `dinos/rex` | 112 × 112 | body and helmet ≥ 4 units from every edge | transparent background, one dino facing right, head top-right |
-| `dinos/stego` | 112 × 112 | same, margin ≥ 4 units | same |
-| `dinos/trike` | 112 × 112 | same, margin ≥ 4 units | same |
-| `dinos/long` | 112 × 112 | same, margin ≥ 4 units | same, long neck |
-| `dinos/ptero` | 112 × 112 | same, margin ≥ 4 units | same, wings spread wide |
-| `dinos/anky` | 112 × 112 | same, margin ≥ 4 units | same, tail club left |
+| `dinos/rex` | 72 × 72 | helmet ring ≥ 2 units from every edge | transparent background, one dino bust facing right inside a cream ring, head upper-right |
+| `dinos/stego` | 72 × 72 | same, margin ≥ 2 units | same, coral back plates |
+| `dinos/trike` | 72 × 72 | same, margin ≥ 2 units | same, lavender frill and horns |
+| `dinos/long` | 72 × 72 | same, margin ≥ 2 units | same, long cyan neck |
+| `dinos/ptero` | 72 × 72 | same, margin ≥ 2 units | same, coral crest and beak |
+| `dinos/anky` | 72 × 72 | same, margin ≥ 2 units | same, lavender crown, gold body |
 | `grounds/earth` | 100 × 100 | none — fill the square | opaque ocean blue, no transparency |
 | `grounds/orbit` | 100 × 100 | none | opaque, arc across the square |
 | `grounds/moon` | 100 × 100 | none | opaque grey, craters |
@@ -66,8 +66,11 @@ outside it risks clipping or crowding a neighbour.
 | `marks/holeExit` | 100 × 100 | 6 units | transparent background, dark centre with a thin dim rim, dashed gold ring and three radial ticks outside it (destination only) |
 | `marks/star` | 100 × 100 | 6 units | transparent background, flat pale-gold star with a face |
 
-Grounds are drawn edge to edge on purpose: the board clips each one to a
-rounded square, so any transparent margin shows up as a gap at the tile edge.
+Grounds are drawn edge to edge on purpose: a tile clips each one to a rounded
+square, so any transparent margin shows up as a gap at the tile edge.
 
 The six dinos share one drawing pipeline — same body plan, different colours and
-head — so a replacement set reads as one family.
+head — so a replacement set reads as one family. They are the avatars the picker,
+turn chips, launch bay and board tokens all use. The board's terrain and trail
+marks are drawn inline from `src/ui/terrain.ts` and `src/ui/boardArt.ts`, not from
+this folder.

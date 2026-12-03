@@ -3,63 +3,93 @@
 // ============================================
 
 import { SPECIES } from '../game/species';
-import { el, faceImg } from './layout';
+import { topBar } from './chrome';
+import { dinoArt } from './dinoArt';
+import { el } from './layout';
 
-export function showPicker(count: number, onDone: (picks: number[]) => void): HTMLElement {
+export function showPicker(
+  count: number,
+  onDone: (picks: number[]) => void,
+  onBack?: () => void,
+): HTMLElement {
+  const screen = el('div', 'screen setup-screen picker-screen');
   const picks: number[] = [];
-  const screen = el('div', 'screen picker-screen');
+  let chosen: number | null = null;
 
-  const title = el('h1', 'picker-title');
-  const strip = el('div', 'picker-strip');
-  const grid = el('div', 'picker-grid');
-  screen.append(title, strip, grid);
+  const badge = el('span', 'pick-badge');
+  const progress = el('span', 'pick-progress');
+  const meta = el('div', 'pick-meta');
+  meta.setAttribute('aria-live', 'polite');
+  meta.append(badge, progress);
 
+  const head = el('div', 'pick-head');
+  head.append(meta, el('h1', 'pick-title', 'Choose your astronaut'));
+
+  const grid = el('div', 'pick-grid');
   const tiles = SPECIES.map((species, i) => {
-    const tile = el('button', 'picker-tile');
+    const tile = el('button', 'pick-tile');
     tile.type = 'button';
     tile.dataset.dino = species.key;
 
-    const face = el('span', 'picker-face');
-    face.style.setProperty('--c', species.colour);
-    face.append(faceImg(species.key));
+    const art = el('span', 'pick-art');
+    art.setAttribute('aria-hidden', 'true');
+    art.innerHTML = dinoArt(species.key);
 
-    const state = el('span', 'picker-state');
-    tile.append(face, el('span', 'picker-name', species.name), state);
-    tile.addEventListener('click', () => pick(i));
+    tile.append(el('span', 'pick-taken', 'TAKEN'), art, el('span', 'pick-name', species.name));
+    tile.addEventListener('click', () => choose(i));
     grid.append(tile);
-    return { tile, state };
+    return tile;
   });
 
-  function pick(species: number): void {
-    if (picks.includes(species) || picks.length >= count) return;
-    picks.push(species);
+  const cta = el('button', 'btn-primary pick-cta', 'Lock in your dino');
+  cta.type = 'button';
+  cta.disabled = true;
+  cta.addEventListener('click', lock);
+
+  function choose(index: number): void {
+    if (picks.includes(index)) return;
+    chosen = index;
+    paint();
+  }
+
+  function lock(): void {
+    if (chosen === null) return;
+    picks.push(chosen);
+    chosen = null;
     paint();
     if (picks.length === count) onDone(picks);
   }
 
   function paint(): void {
-    title.textContent = `Player ${Math.min(picks.length + 1, count)}, pick your dino`;
+    const seat = Math.min(picks.length + 1, count);
+    badge.textContent = `Player ${seat}'s pick`;
+    progress.textContent = `${seat} of ${count}`;
 
-    strip.replaceChildren(
-      ...Array.from({ length: count }, (_, seat) => {
-        const chip = el('span', 'picker-seat');
-        if (seat < picks.length) chip.textContent = `${seat + 1} · ${SPECIES[picks[seat]].name}`;
-        else if (seat === picks.length) chip.textContent = `${seat + 1} picking…`;
-        else chip.textContent = String(seat + 1);
-        chip.classList.toggle('picker-now', seat === picks.length);
-        return chip;
-      }),
-    );
-
-    tiles.forEach(({ tile, state }, i) => {
+    tiles.forEach((tile, i) => {
       const taken = picks.includes(i);
-      tile.classList.toggle('picker-taken', taken);
+      const isChosen = chosen === i;
+      tile.classList.toggle('is-taken', taken);
+      tile.classList.toggle('is-chosen', isChosen);
       tile.disabled = taken;
+      tile.setAttribute('aria-pressed', String(isChosen));
       tile.setAttribute('aria-label', taken ? `${SPECIES[i].name}, taken` : SPECIES[i].name);
-      state.textContent = taken ? 'taken' : '';
     });
+
+    cta.disabled = chosen === null;
+    cta.textContent = chosen === null ? 'Lock in your dino' : `Lock in ${SPECIES[chosen].name}`;
   }
 
   paint();
+
+  const main = el('main', 'setup-main pick-main');
+  main.append(head, grid);
+  const foot = el('footer', 'setup-foot');
+  foot.append(cta);
+
+  screen.append(
+    topBar({ onBack: onBack ?? (() => { location.hash = '#/'; }) }),
+    main,
+    foot,
+  );
   return screen;
 }
