@@ -14,7 +14,6 @@ interface Point {
 }
 
 const SIDE = 10;
-const STEPS = 30;
 const SAMPLES = /-?\d+(?:\.\d+)?/g;
 
 function round(value: number): number {
@@ -71,28 +70,4 @@ function bezier(a: Point, c: Point, b: Point, t: number): Point {
 export function pointOn(geometry: LinkGeometry, t: number): Point {
   const { a, c, b } = curve(geometry);
   return bezier(a, c, b, t);
-}
-
-export function ribbonPath(geometry: LinkGeometry, startWidth: number, endWidth: number): string {
-  const { a, c, b } = curve(geometry);
-  const left: string[] = [];
-  const right: string[] = [];
-
-  for (let i = 0; i <= STEPS; i++) {
-    const t = i / STEPS;
-    const p = bezier(a, c, b, t);
-    // Difference across the sample; at t=1 step back so the tangent stays real.
-    const behind = t < 1 ? p : bezier(a, c, b, t - 0.01);
-    const ahead = t < 1 ? bezier(a, c, b, t + 0.01) : p;
-    const dx = ahead.x - behind.x;
-    const dy = ahead.y - behind.y;
-    const length = Math.hypot(dx, dy) || 1;
-    const half = (startWidth + (endWidth - startWidth) * t) / 2;
-    const nx = -(dy / length) * half;
-    const ny = (dx / length) * half;
-    left.push(`${round(p.x + nx)} ${round(p.y + ny)}`);
-    right.push(`${round(p.x - nx)} ${round(p.y - ny)}`);
-  }
-
-  return `M${left.join(' L')} L${right.reverse().join(' L')} Z`;
 }

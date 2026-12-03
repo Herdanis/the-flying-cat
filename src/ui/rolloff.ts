@@ -19,7 +19,7 @@ function joinNames(names: string[]): string {
 export function showRollOff(
   picks: number[],
   onDone: (order: number[]) => void,
-  onBack?: () => void,
+  onBack: () => void,
 ): HTMLElement {
   const { order, rolls } = rollOff(picks.length, () => 1 + Math.floor(Math.random() * 6));
   const reduced = prefersReducedMotion();
@@ -83,7 +83,7 @@ export function showRollOff(
   main.append(head, grid);
 
   screen.append(
-    topBar({ onBack: onBack ?? (() => { location.hash = '#/'; }) }),
+    topBar({ onBack }),
     main,
   );
 

@@ -10,7 +10,7 @@ import { el } from './layout';
 export function showPicker(
   count: number,
   onDone: (picks: number[]) => void,
-  onBack?: () => void,
+  onBack: () => void,
 ): HTMLElement {
   const screen = el('div', 'screen setup-screen picker-screen');
   const picks: number[] = [];
@@ -87,7 +87,7 @@ export function showPicker(
   foot.append(cta);
 
   screen.append(
-    topBar({ onBack: onBack ?? (() => { location.hash = '#/'; }) }),
+    topBar({ onBack }),
     main,
     foot,
   );

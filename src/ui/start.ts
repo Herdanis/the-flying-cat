@@ -56,7 +56,7 @@ function podScene(count: number, active: boolean): string {
   </svg>`;
 }
 
-export function showStart(onPick: (count: number) => void, onBack?: () => void): HTMLElement {
+export function showStart(onPick: (count: number) => void): HTMLElement {
   const screen = el('div', 'screen setup-screen count-screen');
   let selected = DEFAULT_COUNT;
 
@@ -123,10 +123,6 @@ export function showStart(onPick: (count: number) => void, onBack?: () => void):
   }
   paint();
 
-  screen.append(
-    topBar({ onBack: onBack ?? (() => { location.hash = '#/'; }) }),
-    main,
-    foot,
-  );
+  screen.append(topBar(), main, foot);
   return screen;
 }

@@ -1,8 +1,8 @@
 // ============================================
 // Dino Art
 // ============================================
-// Setup screens inline the avatars so they paint in one pass; the board still
-// loads the same files through `asset()`. Keep both copies in step.
+// The inline copies are the runtime source; public/assets/dinos mirrors them
+// for editing. Change both when the art changes.
 
 export const DINO_ART: Record<string, string> = {
   rex: `

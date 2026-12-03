@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
-<g transform="translate(50 50)">
-<circle r="32" fill="#8fa2d8" opacity=".18"/>
-<path d="M0 -22V-38 M0 22V38 M-22 0H-38 M22 0H38" stroke="#cfd8ff" stroke-width="4.4" stroke-linecap="round" opacity=".85"/>
-<circle r="23" fill="none" stroke="#cfd8ff" stroke-width="3.6"/>
-<circle r="16" fill="#0a1029" opacity=".28"/>
-</g>
-</svg>

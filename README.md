@@ -12,14 +12,13 @@ npm install
 npm run dev
 ```
 
-Open the address it prints. The first screen is a shelf of games; tap **Dino
-Ladder** to open it, and the browser back button brings you back to the shelf.
-The game starts with one card per player count, 2 to 6; the selected card turns
-mint, and **Pick dinos** continues. Players then pick in seat order: the current
-choice gets a mint outline and the button reads **Lock in {Dino}**; a taken dino
-dims and carries a TAKEN badge, and the progress reads "Player N of M". Then the
-roll-off decides who begins — everyone rolls once, anyone who ties rolls again,
-and the highest roll goes first. Tap **Start** and play.
+Open the address it prints. The game opens on "How many space dinos?" with one
+card per player count, 2 to 6; the selected card turns mint, and **Pick dinos**
+continues. Players then pick in seat order: the current choice gets a mint
+outline and the button reads **Lock in {Dino}**; a taken dino dims and carries a
+TAKEN badge, and the progress reads "Player N of M". Then the roll-off decides
+who begins — everyone rolls once, anyone who ties rolls again, and the highest
+roll goes first. Tap **Start** and play.
 
 The dice always shows a face, starting at 1, and tumbles while it rolls. Every
 dino waits in the launch bay until its first roll moves it onto the board, and
@@ -75,20 +74,17 @@ random, never on the start or the Star.
 
 ## Change the art
 
-The six dinos are the only pictures the new UI uses that also ship as files,
-under `public/assets/dinos/`. The running UI does not load them: it uses inline
-copies in `src/ui/dinoArt.ts`, so the tokens can be ringed and sized as SVG.
-To change a dino, edit the SVG in `public/assets/dinos/` and put the same markup
-in `src/ui/dinoArt.ts` (or regenerate that file); replacing the file alone leaves
-the screen unchanged. `public/assets/README.md` lists each 72×72 file and the
-room a replacement should keep.
+The six dinos are the only pictures the UI uses, and they exist twice: source
+files under `public/assets/dinos/` and the inline copies in
+`src/ui/dinoArt.ts` that actually render. To change a dino, edit the SVG in
+`public/assets/dinos/` and put the same markup in `src/ui/dinoArt.ts` (or
+regenerate that file); replacing the file alone leaves the screen unchanged.
 
 The rest of the board is code, not files: tile terrain is generated in
 `src/ui/terrain.ts`, the pads, ships, holes and dust are inline in
 `src/ui/boardArt.ts`, and the space backdrop is in `src/ui/sky.ts`. Change those
-files to change the board. The old grounds, sky and board-mark files stay in
-`public/assets/` and its manifest for the asset tests, but the board no longer
-reads them.
+files to change the board. The old grounds, sky and board-mark pictures, their
+manifest and asset tests are gone.
 
 ## How it works
 
@@ -100,19 +96,17 @@ serpentine, one for the css grid and one for the link layer. The roll-off is a
 rule too: `src/game/startOrder.ts` takes the dice as a function, so its tests
 replay a scripted throw instead of waiting for luck.
 
-The shelf is a registry, not a cage: `src/games.ts` lists every game with its
-key, title, tile picture and entry function, `src/router.ts` maps the hash to a
-key in that list, and `#/` is home. A second game is one entry plus its own
-module; the router and the home screen never change.
+The app opens on the player count. `src/ui/dinoLadder.ts` owns the flow from
+there — count → picker → roll-off → board — and the victory dialog leads back to
+the picker or a fresh roll-off. There is no router and no shelf: the entry screen
+is the first screen.
 
 `src/ui/` draws. The board is generated, not assembled from pictures: tile
 terrain comes from `src/ui/terrain.ts` (five variants per leg), the pads, ships,
 holes and dust from `src/ui/boardArt.ts`, and the space backdrop from
 `src/ui/sky.ts` (one composition per breakpoint). The six dinos are inline
 copies in `src/ui/dinoArt.ts`, drawn by the picker, chips, launch bay, tokens and
-victory card. `public/assets/manifest.json` still lists the dinos, grounds, sky
-objects and board marks for `src/ui/assets.ts`; the sky objects are the only ones
-the shell loads.
+victory card.
 
 Each square paints one of the leg's terrain variants — Mars red across squares
 41 to 50 — and its number sits in a layer above the trails, marks and tokens, in

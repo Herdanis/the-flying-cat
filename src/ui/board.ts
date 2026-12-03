@@ -8,115 +8,17 @@ import { SPECIES } from '../game/species';
 import type { Game } from '../game/state';
 import { tokenArt } from './dinoArt';
 import { el } from './layout';
-import { linkPath, pointOn, ribbonPath, type LinkGeometry } from './links';
+import { linkPath, pointOn } from './links';
 import { terrainSvg, LEG_STYLE, legIcon } from './terrain';
 import { DUST, HOLE_EXIT, HOLE_SOURCE, LANDING_PAD, LAUNCH_PAD } from './boardArt';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const DOT_MIN_TILE = 44;
 const DOT_MAX = 2;
-const DARK_INK = '#2a1f08';
-const LIGHT_INK = '#e8eeff';
-// Mars, Jupiter, Saturn and Star are bright enough for dark numbers.
-const BRIGHT_LEGS = new Set([4, 5, 6, 9]);
-// The mock's tile size; every mark is measured against it.
-const MOCK_CELL = 54;
 // Room the token's ring takes outside its disc.
 const RING = 2;
 const TOKEN_MIN = 30;
 const TOKEN_MAX = 36;
-
-export interface MarkSize {
-  frac: number;
-  floor: number;
-}
-
-// Trap marks: a share of the cell, never under the floor a phone can show.
-// The art carries its own transparent margin, so the pads fill the tile.
-export const MARK = {
-  hole: { frac: 0.8, floor: 22 },
-  holeExit: { frac: 0.42, floor: 12 },
-  pad: { frac: 1.0, floor: 22 },
-  ship: { frac: 0.92, floor: 20 },
-  landed: { frac: 0.8, floor: 17 },
-  dust: { frac: 0.62, floor: 12 },
-} satisfies Record<string, MarkSize>;
-
-/** Mark size in pixels: live marks full, the rest a touch smaller, floors held. */
-export function markSize(cell: number, spec: MarkSize, live: boolean): number {
-  return Math.max(cell * spec.frac * (live ? 1 : 0.85), spec.floor);
-}
-
-export type TrapKind = 'rocket' | 'hole';
-
-export interface TrapMark {
-  key: string;
-  x: number;
-  y: number;
-  size: number;
-}
-
-export interface TrapPair {
-  kind: TrapKind;
-  from: number;
-  to: number;
-  live: boolean;
-  geometry: LinkGeometry;
-  trails: string[];
-  marks: TrapMark[];
-}
-
-// Ribbon widths off the mock, widest strand first (the faint one underneath).
-const TRAILS: Record<TrapKind, readonly (readonly [number, number])[]> = {
-  rocket: [[5, 13], [3.4, 7.5]],
-  hole: [[22, 5], [13, 3]],
-};
-
-// [mark key, size spec, sits at the start?] — later marks paint on top.
-const PAIR_MARKS: Record<TrapKind, readonly (readonly [string, MarkSize, boolean])[]> = {
-  rocket: [
-    ['launchPad', MARK.pad, true],
-    ['rocketShip', MARK.ship, true],
-    ['landingPad', MARK.pad, false],
-    ['rocketLanded', MARK.landed, false],
-    ['dust', MARK.dust, false],
-  ],
-  hole: [
-    ['hole', MARK.hole, true],
-    ['holeExit', MARK.holeExit, false],
-  ],
-};
-
-/** Every trap's trails and marks, in the link layer's own pixels. */
-export function trapPairs(
-  traps: Board,
-  cell: number,
-  live: LinkPair | null,
-  gap = 0,
-): TrapPair[] {
-  const build = (kind: TrapKind, from: number, to: number): TrapPair => {
-    const on = live?.from === from && live?.to === to;
-    const geometry = linkPath(from, to, cell, gap);
-    const k = (cell / MOCK_CELL) * (on ? 1 : 0.85);
-    return {
-      kind,
-      from,
-      to,
-      live: on,
-      geometry,
-      trails: TRAILS[kind].map(([start, end]) => ribbonPath(geometry, start * k, end * k)),
-      marks: PAIR_MARKS[kind].map(([key, spec, atStart]) => {
-        const at = atStart ? geometry.start : geometry.end;
-        return { key, x: at.x, y: at.y, size: markSize(cell, spec, on) };
-      }),
-    };
-  };
-
-  return [
-    ...traps.holes.map(([from, to]) => build('hole', from, to)),
-    ...traps.rockets.map(([from, to]) => build('rocket', from, to)),
-  ];
-}
 
 // Token seats as a fraction of the cell; the number owns the top-left.
 export interface Seat {
@@ -159,25 +61,6 @@ export function badgesToDrop(have: Iterable<number>, want: Iterable<number>): nu
   return [...have].filter((square) => !keep.has(square));
 }
 
-export interface BayBox {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-/** Player indexes still waiting off the board, in player order. */
-export function bayOrder(positions: readonly number[]): number[] {
-  return positions.flatMap((position, i) => (position === 0 ? [i] : []));
-}
-
-/** Centre of a waiting dino's spot: spread evenly, centred, in player order. */
-export function baySeat(index: number, count: number, box: BayBox): { x: number; y: number } {
-  const pitch = Math.min(box.width / Math.max(count, 1), box.height * 1.6);
-  const left = box.x + (box.width - pitch * count) / 2;
-  return { x: left + pitch * (index + 0.5), y: box.y + box.height / 2 };
-}
-
 export interface SeatBox {
   x: number;
   y: number;
@@ -202,11 +85,6 @@ export function cellGridPos(square: number): { column: number; row: number } {
   const offset = (square - 1) % 10;
   const column = leg % 2 === 0 ? offset + 1 : 10 - offset;
   return { column: column + 1, row: 10 - leg };
-}
-
-/** Number colour for a leg: dark on the bright grounds, light on the rest. */
-export function numberInk(leg: number): string {
-  return BRIGHT_LEGS.has(leg) ? DARK_INK : LIGHT_INK;
 }
 
 export interface LinkPair {
@@ -390,7 +268,7 @@ export function createBoard(traps: Board): BoardView {
     const gap = gapPx;
     const k = cell / 30;
 
-    const add = (kind: TrapKind, from: number, to: number): void => {
+    const add = (kind: 'rocket' | 'hole', from: number, to: number): void => {
       const on = live?.from === from && live?.to === to;
       const g = linkPath(from, to, cell, gap);
       const group = svg('g');

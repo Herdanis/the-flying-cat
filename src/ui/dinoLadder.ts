@@ -8,7 +8,7 @@ import { createBoard, type BoardView } from './board';
 import { soundToggle } from './chrome';
 import { createDice } from './dice';
 import { dinoArt, tokenArt } from './dinoArt';
-import { back, logo, restart, rocket } from './icons';
+import { back, logo, rocket } from './icons';
 import { el, mount, prefersReducedMotion } from './layout';
 import { animateMove, planFor } from './motion';
 import { showPicker } from './picker';
@@ -66,15 +66,11 @@ function startGame(picks: number[], order: number[], onChange: () => void): void
 
   const actions = el('div', 'topbar-actions');
   actions.append(
-    iconButton(back(), 'Back to the shelf', () => {
+    iconButton(back(), 'Back to setup', () => {
       live = null;
-      location.hash = '#/';
+      dinoLadder();
     }),
     soundToggle(),
-    iconButton(restart(), 'New game', () => {
-      live = null;
-      mount(showRollOff(picks, (next) => startGame(picks, next, onChange), onChange));
-    }),
   );
   header.append(brand, actions);
 
@@ -361,12 +357,8 @@ function startGame(picks: number[], order: number[], onChange: () => void): void
 export function dinoLadder(): void {
   live = null;
 
-  function toShelf(): void {
-    location.hash = '#/';
-  }
-
   function toCount(): void {
-    mount(showStart(choose, toShelf));
+    mount(showStart(choose));
   }
 
   function choose(count: number): void {

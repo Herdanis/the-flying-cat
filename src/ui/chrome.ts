@@ -27,7 +27,7 @@ export function soundToggle(): HTMLButtonElement {
 }
 
 export interface TopBarOptions {
-  /** Omitted on the shelf: there is no screen behind it. */
+  /** Omitted on the entry screen: the player count has nowhere back to go. */
   onBack?: () => void;
 }
 

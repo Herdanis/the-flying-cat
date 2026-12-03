@@ -16,10 +16,6 @@ export function speaker(muted: boolean): string {
   );
 }
 
-export function restart(): string {
-  return svg('<path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3v5h-5"/>');
-}
-
 export function back(): string {
   return svg('<path d="M15 5l-7 7 7 7"/><path d="M8 12h11"/>');
 }
