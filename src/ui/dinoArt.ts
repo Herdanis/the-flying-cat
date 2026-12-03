@@ -111,3 +111,11 @@ export function tokenArt(key: string, colour: string): string {
     `<circle cx="36" cy="36" r="31" fill="#0B1030" stroke="${colour}" stroke-width="5"`,
   );
 }
+
+/** The avatar without its outer <svg> tag, for nesting in another SVG. */
+export function dinoArtBody(key: string): string {
+  return dinoArt(key)
+    .trim()
+    .replace(/^<svg[^>]*>/, '')
+    .replace(/<\/svg>$/, '');
+}

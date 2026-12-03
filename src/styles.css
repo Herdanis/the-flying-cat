@@ -448,7 +448,7 @@ button {
 
 .count-pods svg {
   display: block;
-  width: 92px;
+  width: 84px;
   height: auto;
 }
 
@@ -463,12 +463,12 @@ button {
 .count-line {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
 .count-num {
-  width: 32px;
+  width: 28px;
   text-align: center;
   font-family: var(--ds-font-display);
   font-size: 32px;
@@ -491,15 +491,15 @@ button {
 }
 
 .count-badge {
-  padding: 2px 9px;
+  padding: 2px 7px;
   border-radius: 999px;
   background: var(--ds-surface);
   border: 1px solid var(--ds-outline);
   color: var(--ds-on-variant);
   font-family: var(--ds-font-display);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   line-height: 16px;
   text-transform: uppercase;
   white-space: nowrap;
@@ -1059,6 +1059,12 @@ button {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+  }
+
+  .count-badge {
+    padding: 2px 9px;
+    font-size: 11px;
+    letter-spacing: 0.06em;
   }
 
   .count-badge-inline {

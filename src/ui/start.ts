@@ -2,7 +2,9 @@
 // Start Screen
 // ============================================
 
+import { SPECIES } from '../game/species';
 import { topBar } from './chrome';
+import { dinoArtBody } from './dinoArt';
 import { bolt, celebration, rocket, sparkle, star } from './icons';
 import { el } from './layout';
 
@@ -22,32 +24,26 @@ const CREWS: Crew[] = [
 ];
 
 const DEFAULT_COUNT = 4;
-const POD_COLORS = ['#7ee7a4', '#ffd75e', '#c9a6ff', '#ff8fb1', '#6ec8ff', '#ffb870'];
-const POD_LAYOUT: Record<number, [number, number, number][]> = {
-  2: [[40, 48, 0.96], [84, 48, 0.96]],
-  3: [[62, 32, 0.84], [38, 64, 0.84], [86, 64, 0.84]],
-  4: [[41, 33, 0.8], [83, 33, 0.8], [41, 64, 0.8], [83, 64, 0.8]],
-  5: [[38, 31, 0.72], [86, 31, 0.72], [62, 48, 0.74], [38, 66, 0.72], [86, 66, 0.72]],
-  6: [[37, 32, 0.72], [62, 32, 0.72], [87, 32, 0.72], [37, 63, 0.72], [62, 63, 0.72], [87, 63, 0.72]],
+const POD_LAYOUT: Record<number, [number, number][]> = {
+  2: [[40, 48], [84, 48]],
+  3: [[62, 32], [38, 64], [86, 64]],
+  4: [[41, 33], [83, 33], [41, 64], [83, 64]],
+  5: [[38, 31], [86, 31], [62, 48], [38, 66], [86, 66]],
+  6: [[37, 32], [62, 32], [87, 32], [37, 63], [62, 63], [87, 63]],
 };
-
-function podDino(colour: string, x: number, y: number, scale: number): string {
-  return `<g transform="translate(${x} ${y}) scale(${scale})">
-    <circle r="15" fill="#0b1030" stroke="${colour}" stroke-width="2.2"/>
-    <path d="M-7 11 C-7 3 -5 -5 1 -5 C6 -5 9 -2.5 9 1 C9 3.2 5.5 4.2 2.2 4.2 L2.2 11 Z" fill="${colour}"/>
-    <path d="M-5 -5.5 L-3.2 -8 L-1.4 -5.5" fill="#ffd75e"/>
-    <circle cx="3.5" cy="-1.2" r="1.8" fill="#0b1030"/>
-    <circle cx="4.1" cy="-1.7" r="0.6" fill="#fff6e5"/>
-    <path d="M-8 -6 A10 10 0 0 1 2 -10" stroke="#fff6e5" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
-  </g>`;
-}
+const POD_SIZE: Record<number, number> = { 2: 36, 3: 32, 4: 30, 5: 28, 6: 26 };
 
 function podScene(count: number, active: boolean): string {
   const ring = active ? '#7ee7a4' : '#3c4b8e';
   const fill = active ? '#121b46' : '#0e153b';
   const glow = active ? 'rgba(126,231,164,0.28)' : 'rgba(110,200,255,0.14)';
+  const size = POD_SIZE[count] ?? 28;
+  const scale = size / 72;
   const dinos = (POD_LAYOUT[count] ?? [])
-    .map(([x, y, scale], i) => podDino(POD_COLORS[i % POD_COLORS.length], x, y, scale))
+    .map(([x, y], i) => {
+      const species = SPECIES[i % SPECIES.length];
+      return `<g transform="translate(${x} ${y}) scale(${scale}) translate(-36 -36)">${dinoArtBody(species.key)}</g>`;
+    })
     .join('');
   return `<svg width="124" height="96" viewBox="0 0 124 96" fill="none" aria-hidden="true">
     <ellipse cx="62" cy="48" rx="56" ry="40" fill="${glow}"/>
