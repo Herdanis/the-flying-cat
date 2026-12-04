@@ -2,3 +2,5 @@
 /dist
 /.opencode
 /target
+/.DS_Store
+/new-design
